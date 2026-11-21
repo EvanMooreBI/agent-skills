@@ -1,11 +1,11 @@
 ---
 name: claude-subagent-orchestration
-description: Use when Claude Code starts a task larger than a one-line edit, comment update, or merge. Claude Code only. Routes bounded work to a light Codex model and review, analysis, and judgment-heavy work to a strong Codex model, sets reasoning effort per task, lets either write code in a git worktree when the orchestrator enables it, and falls back to Claude subagents when Codex is unavailable.
+description: Use when Claude Code work is uncertain or consequential enough to benefit from delegation, such as broad searches, multi-file or unfamiliar implementation, review of a finished multi-file diff, or spec critique. Claude Code only. Routes bounded work to a light Codex model and review, analysis, and judgment-heavy work to a strong Codex model, sets reasoning effort per task, lets either write code in a git worktree when the orchestrator enables it, and falls back to Claude subagents when Codex is unavailable.
 license: MIT
 compatibility: Claude Code with the Codex CLI and Python 3, in a git repository. Codex is billed to a ChatGPT plan, or to an OpenAI API key when an administrator locks the computer to API billing. Commands are given for PowerShell and bash. Tested only on Windows 11 with Codex CLI 0.163.0.
 metadata:
   author: EvanMooreBI
-  version: "1.2.0"
+  version: "1.5.0"
 ---
 # Subagent Orchestration
 
@@ -15,7 +15,7 @@ This skill has been tested only on Windows 11 with Codex CLI 0.163.0. On Linux o
 
 ## Skip
 
-Do not use this skill for one-line edits, comment or wording updates, merges, status checks, or plain questions.
+Do not use this skill for clear localized work that the main thread can finish and check directly: wording, comment, or configuration edits, small repairs whose cause and check are known, merges, status checks, or plain questions. Start using it when a concrete finding shows wider impact, such as an unclear cause, an affected contract or data, or more components than expected.
 
 ## Models
 
@@ -24,7 +24,7 @@ This skill uses two Codex model roles:
 | Role | Default slug | Used for |
 |---|---|---|
 | Light | `gpt-6-luna` | Bounded, well-specified work |
-| Strong | `gpt-6.1-sol` | Judgment, review, and analysis |
+| Strong | `gpt-6.2-sol` | Judgment, review, and analysis |
 
 The rest of this skill calls them Luna and Sol. If the user's account lists other models, or the user names different ones, substitute those slugs everywhere `<model>` appears.
 
@@ -43,7 +43,7 @@ bash:
 
 ```bash
 python3 '<skill-dir>/scripts/codex_guard.py' --status
-python3 -c "import json,pathlib; print('\n'.join(m['slug'] for m in json.loads((pathlib.Path.home()/'.codex/models_cache.json').read_text())['models']))"
+python3 -c "import json,pathlib; print('\n'.join(m['slug'] for m in json.loads((pathlib.Path.home()/'.codex/models_cache.json').read_text(encoding='utf-8'))['models']))"
 ```
 
 `<skill-dir>` is this skill's base directory. Codex is available when `--status` exits 0 and both model slugs appear in the list. `--status` prints the billing mode, the reason for it, and a billing line such as "Billing: ChatGPT plan". Show that billing line to the user once per session, before the first delegation. Exit code 3 means the [billing guard](#billing) refused, and the output says why.
@@ -71,7 +71,7 @@ Rerun the preflight after any fix. If the user declines setup, use the fallbacks
 | Light | Luna, read-only | Searches that need more than about three Grep or Glob rounds, facts from large or many files, log triage, doc-drift candidate lists, formatting and extraction, tickets from an approved spec | `Explore` agent, or `general-purpose` agent with `model: haiku` |
 | Implement, bounded | Luna, workspace-write in a worktree | The coding rows of the Luna table | Claude `Agent` with `model` omitted, so it inherits |
 | Implement, judgment | Sol, workspace-write in a worktree | Features spanning files, unfamiliar code, tricky bugs, root-cause work, and work sent on from Luna | Main thread |
-| Review | Sol, `codex exec review`, read-only | The finished diff, before the task is reported done | `fallback-code-reviewer` when installed, otherwise a code-review subagent such as `feature-dev:code-reviewer` from the `feature-dev` plugin, otherwise a `general-purpose` agent told to review the diff |
+| Review | Sol, `codex exec review`, read-only | A finished multi-file or consequential diff, before the task is reported done | `fallback-code-reviewer` when installed, otherwise a code-review subagent such as `feature-dev:code-reviewer` from the `feature-dev` plugin, otherwise a `general-purpose` agent told to review the diff |
 | Analysis | Sol, read-only | Requirements, design, and task-list critique, and tickets that must decide scope, dependencies, priorities, or missing acceptance criteria | `fallback-adversarial-reviewer` when installed, otherwise a `general-purpose` agent |
 
 A `fallback-*` agent is installed when the Agent tool lists it. These agents run Sonnet at `high` effort, skip CLAUDE.md files, and add a severity to each finding. Their prompt follows the Prompt contract without its first line and must state any repository rules the review depends on. An output that ends with `PARTIAL` did not finish; rerun it on the parts it lists.
@@ -199,7 +199,7 @@ Never do any of these:
 - Read, print, or copy an API key from the environment, `~/.codex/auth.json`, or the system keyring.
 - Run `codex login`, or start Codex without the wrapper.
 
-The optional Claude Code hook in `scripts/codex_billing_guard_hook.py` reads command text. It also blocks a command that only mentions Codex at the start of a line or after a separator such as `;`, even inside quotes, as in a heredoc, a multi-line commit message, or `--help` followed by a redirect. Put that text in a file and pass the file, for example with `git commit -F`. A plain `codex --version` passes.
+The optional Claude Code hook in `scripts/codex_billing_guard_hook.py` reads command text. When it looks for a Codex start, it skips only text it can prove is not run: a quoted `-m` message to plain `git commit`, `git tag`, or `git notes add`, a quoted `python -c` program, and the body of a heredoc with a quoted delimiter, such as `<<'MSG'`, that one of those git commands, `python -`, `cat`, or `tee` reads on a line with no pipe, list, or substitution. A Python program that can start a process or run code it builds, such as one that imports `os` or `subprocess`, is still read, and so is a heredoc inside a group, subshell, or loop. So `git commit -F - <<'MSG'` and `python - <<'EOF'` pass when the text mentions Codex. Once it meets an escape, a comment, `$(...)`, or a here-string, it reads the rest of the command, so other text that mentions Codex after a separator is still blocked; pass that text in a file. It also blocks `codex --help` followed by a redirect. A plain `codex --version` passes.
 
 The setup steps for each mode, and their limits, are in [references/billing.md](references/billing.md).
 
@@ -261,6 +261,8 @@ Every read-only prompt also states:
 3. "Read-only. Do not edit files."
 4. The output format: at most 40 lines, one finding per line as `path:line - claim`, and `UNKNOWN` where the answer is not in the files.
 
+A requirements, design, plan, or task-list critique also states: "Report only material issues: issues that would change an outcome on a realistic input, or that contradict another rule." Without this bar, any precise rule set yields findings, and fixing them grows the plan.
+
 Every write prompt also states:
 
 1. The goal in one sentence.
@@ -287,8 +289,17 @@ Codex output is a lead, not a fact. Before acting on a claim, read only the cite
 
 1. After implementation, pick the review effort from the Sol table and run Sol review. Use `--base <base>` for a worktree branch.
 2. Fix actionable findings inside the task's scope. Ignore style preferences the repository does not enforce.
-3. Rerun the review. Stop after 3 rounds and report the findings that remain.
-4. Report the result in one line: rounds run, findings fixed, findings left.
+3. Rerun the review. Stop when no finding remains that step 2 would fix, or after 3 rounds.
+4. In the main thread, record each finding from any round that was not fixed, except style preferences ignored in step 2, in the plan or spec that owns the task. Give each one a disposition and a one-line reason: deferred (later work), won't fix (accepted as is), or rejected (the finding is wrong). Record the claim and its disposition, not the raw review output. Commit that edit with the task's other changes. If the task has no plan or spec, list these findings under the one-line result in step 5 instead.
+5. Report the result in one line: rounds run, findings fixed, findings left.
+
+## Analysis loop
+
+1. Before the first round, review the plan or spec yourself against the user's original request, and cut anything the request did not ask for.
+2. Run the Analysis row with the materiality line from the Prompt contract.
+3. Fix material findings inside the request's scope, then rerun. Stop when no material finding remains, or after 3 rounds.
+4. Stop early and re-scope with the user when a round's fixes add more rules than they remove, or when the plan has grown beyond the request.
+5. Record unfixed findings and report the result as in steps 4 and 5 of the Review loop.
 
 ## Report
 

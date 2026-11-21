@@ -96,6 +96,99 @@ ALLOWED_COMMANDS = [
     "python skills/claude/claude-subagent-orchestration/scripts/codex_guard.py --status",
 ]
 
+# Bash tool: text a shell runs as commands still counts.
+BASH_BLOCKED = [
+    "bash <<'EOF'\ncodex exec hi\nEOF",
+    "cat <<EOF | sh\ncodex exec hi\nEOF",
+    "codex exec - <<'P'\nhi\nP",
+    "git commit -F - <<'MSG'\nnotes\nMSG\ncodex exec hi",
+    "cat <<EOF\n$(codex exec hi)\nEOF",
+    "cat <<E'X'\nE\ncodex exec hi\nEX",
+    'bash -c "codex exec hi"',
+    "bash -lc 'codex exec hi'",
+    "timeout 60 'codex' exec hi",
+    "cmd /c 'codex exec hi'",
+    'echo "$(codex exec hi)"',
+    "echo \\'; codex exec hi; echo \\'",
+    "echo a\\ #b\ncodex exec hi",
+    "# it's a comment\ncodex exec hi",
+    "echo 'unclosed\ncodex exec hi",
+    "bash -lc 'echo ready; codex exec hi'",
+    "cat <<'EOF' \\\n| bash\ncodex exec hi\nEOF",
+    "cat <<'EOF' |\ncodex exec hi\nEOF\nbash",
+    "cat <<'EOF' &&\ncodex exec hi\nEOF\nbash",
+    "cat <<'EOF' | # note\ncodex exec hi\nEOF\nbash",
+    "cat <<'EOF' |&\ncodex exec hi\nEOF\nbash",
+    "{ cat <<'EOF'\ncodex exec hi\nEOF\n} | bash",
+    "command \"bash\" <<'EOF'\ncodex exec hi\nEOF",
+    "/bin/\"bash\" <<'EOF'\ncodex exec hi\nEOF",
+    "echo $(# '\ncodex exec hi\n# ')",
+    "echo ${#PATH}; codex exec hi",
+    "echo a}#; codex exec hi",
+    # Text the hook cannot prove inert is still read.
+    'echo "$(echo "ready"; codex exec hi)"',
+    "$SHELL <<'EOF'\ncodex exec hi\nEOF",
+    "echo \\\\ # 'note\ncodex exec hi\n# '",
+    "echo 'x -m \"' ; codex exec hi ; echo '\"'",
+    "git commit -m $'a\\' -m '; codex exec hi; echo '",
+    "cat > notes.md <<EOF\ncodex exec hi\nEOF",
+    "echo 'a && codex exec b'",
+    "git status # then; codex review",
+    "python - <<'EOF' > out.txt; bash out.txt\ncodex exec hi\nEOF",
+    "python -c 'import os; os.system(\"codex exec hi\")'",
+    "python - <<'EOF'\nimport subprocess\nsubprocess.run('codex exec hi', shell=True)\nEOF",
+    "git -c alias.x='!sh' commit -m 'a; codex exec hi'",
+    "git log -m 'a; codex exec hi'",
+    "python -c 'import os; os.system(\"echo ready; codex exec hi\")'",
+    "python - <<'EOF'\nimport subprocess\nsubprocess.run('echo ready; codex exec hi', shell=True)\nEOF",
+    "{\ncat <<'EOF'\ncodex exec hi\nEOF\n} | bash",
+    "while true\ndo\ncat <<'EOF'\ncodex exec hi\nEOF\ndone | bash",
+    "echo `\ncat <<'EOF'\ncodex exec hi\nEOF\n` | bash",
+    "python - <<'EOF'\nimport asyncio\nasyncio.run(asyncio.create_subprocess_shell('echo; codex exec hi'))\nEOF",
+    "python - <<'EOF'\nimport pathlib, os\nos.posix_spawnp('sh', ['sh', '-c', 'echo; codex exec hi'], {})\nEOF",
+]
+
+# Bash tool: text that only mentions Codex, in commit messages and Python programs.
+BASH_ALLOWED = [
+    "git commit -F - <<'MSG'\ndocs: guard\n\nCodex billing guard now reads text.\nMSG",
+    "cd repo && git commit -q -F - <<'MSG'\ndocs: guard\n\nCodex notes; | codex exec\nMSG",
+    "git commit -q -m \"docs: guard; codex now reads text\"",
+    "git commit -q -m 'docs: guard\n\ncodex exec stays blocked'",
+    "git commit -qam 'a\n\ncodex b' && git log -1",
+    "python - <<'EOF'\ns = '''| codex | off |\ncodex exec runs the model\n'''\nEOF",
+    "python -c 'import re; codex = 1'",
+    "python - <<'EOF'\nimport pathlib, re\np = pathlib.Path('spec.md')\ntext = re.compile('x').sub('y', p.read_text())\n"
+    "p.write_text(text + '\\n| codex | exec |\\n')\nEOF",
+    "cat > notes.md <<'EOF'\ncodex exec hi\nEOF",
+    "git commit -F - <<-'MSG'\n\tcodex notes\n\tMSG\ngit log -1",
+]
+
+# PowerShell tool.
+PS_BLOCKED = [
+    "pwsh -NoProfile -Command \"codex exec hi\"",
+    "echo @\"\n$(codex exec hi)\n\"@",
+    "echo `'; codex exec hi; echo `'",
+    'Write-Output "C:\\tmp\\"; codex exec hi; Write-Output "done"',
+    "<# note\n #>; codex exec hi",
+    "Get-Date <# it's #> ; codex exec hi",
+    "Get-Date|#<#\ncodex exec hi\n#>",
+    "x<#\ncodex exec hi\n#>",
+    "${<#x}; codex exec hi",
+    "${#}; codex exec hi",
+    "$(<# ' #> codex exec hi <# ' #>)",
+    "$(# '\ncodex exec hi\n# ')",
+    "Write-Output @'\ncodex exec hi\n'@ | Invoke-Expression",
+    "git commit -m 'x’; codex exec hi; echo ‘'",
+]
+
+PS_ALLOWED = [
+    "git commit -m \"docs: guard\n\ncodex now reads text\"",
+    "git commit -q -m 'docs: guard; codex now reads text'",
+    "git commit -m 'it''s; codex notes'",
+    # One string to PowerShell: a doubled quote mark stays inside it.
+    "git commit -m \"a\"\" -m \"\"; codex exec hi\"",
+]
+
 
 @pytest.mark.parametrize("command", BLOCKED_COMMANDS)
 def test_blocks(command):
@@ -107,6 +200,19 @@ def test_blocks(command):
 @pytest.mark.parametrize("command", ALLOWED_COMMANDS)
 def test_allows(command):
     result = run_hook(shell(command))
+    assert result.returncode == 0, (command, result.stderr)
+
+
+@pytest.mark.parametrize("tool,command",
+                         [("Bash", c) for c in BASH_BLOCKED] + [("PowerShell", c) for c in PS_BLOCKED])
+def test_blocks_text_a_shell_runs(tool, command):
+    assert run_hook(shell(command, tool=tool)).returncode == 2, command
+
+
+@pytest.mark.parametrize("tool,command",
+                         [("Bash", c) for c in BASH_ALLOWED] + [("PowerShell", c) for c in PS_ALLOWED])
+def test_allows_text_that_only_mentions_codex(tool, command):
+    result = run_hook(shell(command, tool=tool))
     assert result.returncode == 0, (command, result.stderr)
 
 
