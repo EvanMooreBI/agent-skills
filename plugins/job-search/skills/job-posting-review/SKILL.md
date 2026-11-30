@@ -24,7 +24,7 @@ This skill recommends only. It never creates or edits a resume, submits an appli
 6. **Score.** Apply [scoring rules](references/scoring-rules.md) in order: Background Match, market pay, salary, Decision, then resume. When a market pay trigger applies, call the `job-market-pay-research` skill once for the whole batch.
 7. **Report.** Use the output format below.
 
-Ask at most one grouped question before analysis, and only about items that could change a Decision, plus any equivalent-experience degree row from the [requirement audit](references/requirement-audit.md#equivalent-experience-degree-rows). When the user can't answer, continue as the validation checks direct.
+Ask at most one grouped question before analysis, and only about items that could change a Decision. Do not ask about a degree row that allows equivalent experience; the [requirement audit](references/requirement-audit.md#equivalent-experience-degree-rows) grades it. When the user can't answer, continue as the validation checks direct.
 
 ## Output
 
