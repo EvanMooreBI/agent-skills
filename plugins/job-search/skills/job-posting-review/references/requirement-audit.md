@@ -56,12 +56,12 @@ Grade a years requirement Direct at 100% or more of the required months, Partial
 
 ## Equivalent-experience degree rows
 
-A degree row may allow equivalent experience, such as "or equivalent work experience". When the user lacks the degree or holds it in another field, and the posting's experience row for that work grades Direct, ask the user whether the clause should satisfy the degree row. Put this in the grouped question before analysis.
+A degree row may allow equivalent experience, such as "or equivalent work experience" or "or equivalent professional experience". The posting itself says the experience satisfies the requirement, so do not ask the user about it.
 
-- Yes: grade the row Direct, cite the user's answer as the evidence source, and leave it out of `Main risk` and the unmet list. Add a claim limit: never state a degree or field the user does not hold.
-- No, or no answer: grade the row Partial, and list the degree field under evidence to confirm.
+- The user lacks the degree or holds it in another field, and the posting's experience row for that work grades Direct: grade the degree row Direct, cite the posting's equivalent-experience clause as the evidence source, and leave the row out of `Main risk` and the unmet list.
+- The experience row grades Partial or None: grade the degree row Partial, and list the degree field under evidence to confirm.
 
-Ask for each posting. An answer covers only that posting unless the user's records state a standing answer.
+**Claim limit, required on every such row:** never state, imply, or write a degree, degree level, or field of study the user does not hold. Record this limit under items not to claim. The clause satisfies the requirement; it does not change the user's credentials.
 
 ## Finish the audit
 
