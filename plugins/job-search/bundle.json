@@ -276,6 +276,7 @@
       "name": "salary-negotiation-prep",
       "requires": [
         "career-context-builder",
+        "job-market-pay-research",
         "job-posting-review"
       ],
       "files": [
