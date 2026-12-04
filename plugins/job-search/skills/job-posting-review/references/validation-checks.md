@@ -16,7 +16,7 @@ Only explicit posting text can fail a check. Spell out a failed check in `Main r
 | Posting status | The employer's own text says the role is closed or filled | The employer's page shows a not-found, inactive, or removed notice; a fetch tool shows closure; only an aggregator copy could be read; the application window passed; or the posting says it is a pipeline role or depends on a contract award | |
 | Employment type | Contract, part-time, or temporary work the user ruled out | | The type is not stated |
 | Schedule, time zone, travel | Requirements conflict with a stated user limit | | Requirements with no stated user limit |
-| Pay floor | The top of the range is below the user's floor | The market high for an unposted range is below the user's floor | The user's floor is unknown |
+| Pay floor | The top of the range, or of a stated hiring range for the user's location, is below the user's floor | The market high for an unposted range is below the user's floor | The user's floor is unknown |
 | Prior application | The user already applied, and the employer bars reapplying | An earlier application is found | A resume made for this employer is newer than the application log |
 | Legitimacy | Fee requests, or requests for bank details before an offer, or an employer domain that doesn't match | | Identity verification as a condition of employment |
 | User dealbreakers | The posting breaks a dealbreaker the user stated | The posting may break one | |

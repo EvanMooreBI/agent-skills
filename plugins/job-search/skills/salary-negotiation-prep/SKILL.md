@@ -3,7 +3,7 @@ name: salary-negotiation-prep
 description: Research market rates, build negotiation strategy, and create counter-offer scripts
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Salary Negotiation Prep
@@ -49,6 +49,8 @@ Use this skill when the user wants to:
 - Title
 
 ## Research Phase
+
+**Start from a job review.** When the `job-posting-review` skill has reviewed this role, start from its pay conditions: the ask, the typical new-hire zone, and the "if asked" line. If the employer discloses a band before an offer, recompute the ask on that band with the [Suggested Requested Salary rules](../job-posting-review/references/scoring-rules.md#suggested-requested-salary), then rebuild the "if asked" line from the new ask and band. If the employer confirms a level different from the posting but gives no band, run the `job-market-pay-research` skill with that level and recompute the ask from its figures the same way. In both cases, discard the old ask and "if asked" line. Report the helper's figures with its Basis and Pay type, and leave out any percentile below that it did not give. If the new evidence gives no usable base-pay figures, quote no number, including in the scripts below, and ask for their budget. Counter only after a written offer, as the timeline below says.
 
 ### Step 1: Determine Market Rate
 
