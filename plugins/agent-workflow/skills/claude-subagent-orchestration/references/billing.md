@@ -92,7 +92,7 @@ If `/etc/codex/requirements.toml` already holds other settings, add or change th
 |---|---|---|
 | The lock file | Codex refuses the other sign-in method, for every Codex app and command on the computer | Without a lock, your own Codex use in a terminal is not restricted |
 | The wrapper | Removes stray API keys, pins the sign-in, refuses risky options, checks that an `api` lock is owned by an administrator, and prints who pays | Codex started some other way |
-| The optional Claude Code hook | Blocks Claude from starting Codex without the wrapper, setting an API key, running `codex login`, or changing the lock or Codex's sign-in file | It reads command text only, so it does not see a script that starts Codex or writes those files itself. It also blocks some commands that only mention Codex, such as a heredoc line or a multi-line commit message that starts with the word; pass that text in a file instead |
+| The optional Claude Code hook | Blocks Claude from starting Codex without the wrapper, setting an API key, running `codex login`, or changing the lock or Codex's sign-in file | It reads command text only, so it does not see a script that starts Codex or writes those files itself. It skips only commit messages, `python -c` programs, and quoted-delimiter heredocs that `git`, `python`, `cat`, or `tee` reads, so it misses a script written that way and run later. Other text that mentions Codex after a separator is still blocked; pass it in a file |
 | OpenAI's hard spend limit | Stops API requests at your monthly cap | ChatGPT plan usage, which your plan's own limits cover |
 
 The guards exist because of two Codex behaviors:
