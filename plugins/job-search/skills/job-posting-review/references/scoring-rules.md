@@ -25,7 +25,7 @@ A posted range sets the salary, even when market data differs or the range doesn
 
 ## Suggested Requested Salary
 
-Start with the range for the user's location, then choose a position in it:
+Start with the range for the user's location, then choose a position in it. If the posting states a separate hiring range for the user's location, such as a starting range inside a wider grade, use the hiring range for every pay rule in this file except the floor gap, and for the pay-floor check in [validation checks](validation-checks.md). The floor gap keeps the full posted range.
 
 | Background Match | Position in range |
 |---|---|
@@ -39,14 +39,37 @@ Apply these adjustments in order:
 1. Core gap: subtract 25 points, with a minimum of 20%.
 2. The posting ties the top of the range to something the user lacks: cap at 35%. State the condition in the pay conditions list for every Decision.
 3. Range spread over 40%, or stated room for growth: cap at 50%.
-4. Round to the nearest $1K, or the nearest $1 for hourly pay. Never exceed the top of the range.
+4. Round to the nearest $1K, or the nearest $1 for hourly pay. Never exceed the top of the range or fall below its bottom.
 5. If the result is below the user's floor but the range reaches it, use the floor. In the pay conditions list, give the fit-based figure and say the ask was raised to the floor.
 
 Use base salary only. With a single posted figure, use that figure. To compare hourly pay with a floor, a target, or other roles, multiply by 2,080.
 
-With no posted range, use the position table on the Low and High from the research helper, skip adjustments 2 and 3, and add `(market est.)`. With `low` confidence, add `(market est., low confidence)`. With no Low or High, write `Not set: no market data`.
+With no posted range, use the position table on the Low and High from the research helper, skip adjustments 2 and 3, and add `(market est.)`. With `low` confidence, add `(market est., low confidence)`. When the helper's Basis is not `P25–P75` or its Pay type is `unstated`, add them inside the label, such as `(market est., P10–P90, pay type unstated)`, and name them in the method section. With no Low or High, write `Not set: no market data`. When the helper's Pay type is `wages incl. commissions/bonuses`, write `Not set: market data is not base pay` and give the figures in the method section.
 
 For `Skip` roles, write `$XK if you apply`. For `Don't Apply`, write `N/A`. For a role with no readable posting, write `Not set`.
+
+### Typical new-hire zone
+
+New hires usually start between the range minimum and the midpoint. Starting pay in the upper half usually needs extensive direct experience. Add this line to the pay conditions list for every role except `Don't Apply` and roles with no readable posting:
+
+- With a posted range, write `Typical new-hire zone: $Min–$Mid (range minimum to midpoint)`. If the posted range doesn't cover the user's location, add `(posted for <location>)`.
+- With a stated hiring range for the user's location, write the whole hiring range: `Typical new-hire zone: $Min–$Max (stated hiring range)`.
+- With no posted range, use the research helper's Low and High only when its Basis is `posted min–max`, and add `(peer posting)`. With any other Basis, omit the line.
+- Without a stated hiring range for the user's location, if the range spread is over 40% or the posting says it hires at more than one level, write `Typical new-hire zone: unclear; ask the recruiter for the band at your level` instead.
+- With a single posted figure, omit the line.
+
+### If asked for expectations
+
+Add this line to the pay conditions list for each role that has an ask: `If asked: ask for their budget first; if pressed, $Ask–$Top`.
+
+- `$Ask` is the Suggested Requested Salary. `$Top` is the top of the range used for the ask, or the market High for a market estimate. Write both in that range's unit.
+- The low end is the ask because an employer tends to pick the low end of a stated range, and the low end must be a figure the user would accept.
+- With a single posted figure, or when the ask equals the top, write `If asked: ask for their budget first; if pressed, $Ask`.
+- For a market estimate, add `(market est.; confirm the employer's range first)`.
+- If the posted range doesn't cover the user's location, write `If asked: ask for their budget for your location first; if pressed, $Ask–$Top (posted for <location>)`.
+- For `Skip` roles, start the line with `If you apply,`.
+- If the user's floor is above the top, write `If asked: your floor $F is above this range; get their budget first` instead.
+- Omit the line when the ask is `Not set` or `N/A`.
 
 ### Floor gap
 
