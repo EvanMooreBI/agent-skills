@@ -3,7 +3,7 @@ name: job-posting-review
 description: Use when reviewing or ranking job postings from URLs, PDFs, or pasted text to decide whether to apply, which resume to use, and what salary to request.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Job Posting Review
@@ -44,7 +44,7 @@ After the table, add:
 
 1. **Check before applying.** Give each role except `Skip` and `Don't Apply` these lists, omitting any that are empty: unmet requirements, evidence to confirm, items not to claim, and pay conditions. Give `Skip` roles their pay conditions only. Pay conditions include the [typical new-hire zone](references/scoring-rules.md#typical-new-hire-zone) and [if asked for expectations](references/scoring-rules.md#if-asked-for-expectations) lines. State a grade or a fact. Do not use words like "thin" or "light" in place of a grade.
 2. **NEW resumes.** Give one line per NEW resume on why it is worth the effort.
-3. **Method.** State what you could not verify and list sources for any market data, with each source's Basis, Pay type, and date or reference period.
+3. **Method.** State what you could not verify and list sources for any market data, with each source's Basis, Pay type, and date or reference period. Cite the employer site or registry page for any employer fact taken from one to decide a dealbreaker check.
 
 ## Stop conditions
 
