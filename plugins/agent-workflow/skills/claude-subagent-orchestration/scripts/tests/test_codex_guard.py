@@ -49,7 +49,8 @@ def stub(tmp_path, monkeypatch, lock):
     monkeypatch.setattr(codex_guard, "find_codex", lambda: str(script))
     monkeypatch.setenv("STUB_STATE", str(state))
     for name in list(os.environ):
-        if name.startswith(("OPENAI_", "AZURE_OPENAI_")) or name in codex_guard.SCRUB_NAMES:
+        # The stub records every CODEX_* variable, so clear unrelated ones such as CODEX_PLANS_ROOT.
+        if name.startswith(("OPENAI_", "AZURE_OPENAI_", "CODEX_")) or name in codex_guard.SCRUB_NAMES:
             monkeypatch.delenv(name)
 
     def calls():
