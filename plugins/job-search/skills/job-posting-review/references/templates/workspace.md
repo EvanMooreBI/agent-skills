@@ -14,6 +14,7 @@ Store this populated file locally outside Git tracking. Fill exact paths or veri
 | Preferences | | | |
 | Resume catalog | | | |
 | Application log | | | |
+| Review archive (optional) | | | |
 
 Private home-address file (local path only):
 
