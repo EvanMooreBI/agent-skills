@@ -22,7 +22,7 @@ Keep personal contribution, team results, AI assistance, demonstrated proficienc
 
 ## Storage and capabilities
 
-Map these independently: career facts, supporting evidence, preferences, resume catalog, application log. Each may be local or in Google Drive. Use existing names and formats, including existing Docs or Sheets; do not require a `Resume_` naming convention. Read the catalog's referenced resumes rather than inventing filenames. Missing access or an unreadable source stays unknown, not empty or nonexistent.
+Map these independently: career facts, supporting evidence, preferences, resume catalog, application log, and, optionally, a review archive. Each may be local or in Google Drive. Use existing names and formats, including existing Docs or Sheets; do not require a `Resume_` naming convention. Read the catalog's referenced resumes rather than inventing filenames. Missing access or an unreadable source stays unknown, not empty or nonexistent.
 
 Drive work requires the host's authenticated read/write capabilities for the selected resources; the package supplies neither a connector nor credentials. Read verified URLs/IDs returned by those tools. For new documents, follow the host's supported document-creation/import workflow and verify completed writes by readback. Never invent an ID or change sharing. If access is absent, explain the missing capability and wait on that portion; continue independent work without silently switching storage.
 
@@ -39,13 +39,22 @@ For local on-site/hybrid eligibility:
 - Missing address, limit, exact workplace, or verifiable route gives `Confirm First` for local eligibility. Do not substitute city centers, straight-line distance, or unsupported estimates.
 - Remote-only work needs no driving-distance check, but residency, work authorization, travel, and other stated conditions still apply.
 
-Keep the address local even if all five mapped areas use Drive. Do not rerequest an address already available in the routed private file. User prompts can change limits, location, work arrangements, pay preferences, and mappings. Persist a change when the user requests a saved preference change; a one-off comparison does not silently replace standing preferences. A new address, workplace, or limit requires reassessing affected commute results.
+Keep the address local even if every mapped area uses Drive. Do not rerequest an address already available in the routed private file. User prompts can change limits, location, work arrangements, pay preferences, and mappings. Persist a change when the user requests a saved preference change; a one-off comparison does not silently replace standing preferences. A new address, workplace, or limit requires reassessing affected commute results.
 
 ## Application history and action boundaries
 
 Retain the review skill's prior-application check: an earlier application gives `Confirm First`; an explicit employer prohibition on reapplying gives `Don't Apply`; a tailored resume newer than the log is evidence to confirm. Consult the mapped log in its existing format. Unavailable history is unverified, never proof that the user has not applied.
 
-Ordinary reviews read career context and return recommendations. They do not create records, edit resumes, start setup, submit applications, or write an application entry. For an explicit discovery/update request, the `career-context-builder` skill may write user-confirmed batches to the selected career/evidence owners and save an approved checkpoint. Ordinary task clarification does not authorize that persistence. Other skills draft or edit only as requested and preserve the identified target and source restrictions. A recommendation or draft is not an approved artifact or a submitted application.
+Ordinary reviews read career context and return recommendations. Apart from the review archive below, they do not create records, edit resumes, start setup, submit applications, or write an application entry. For an explicit discovery/update request, the `career-context-builder` skill may write user-confirmed batches to the selected career/evidence owners and save an approved checkpoint. Ordinary task clarification does not authorize that persistence. Other skills draft or edit only as requested and preserve the identified target and source restrictions. A recommendation or draft is not an approved artifact or a submitted application.
+
+## Review archive
+
+A review archive is optional. It lets other agents, such as one that prepares applications, read a finished review. Use one only when repository instructions or the workspace map name it, and follow their file, naming, commit, and push rules. A review may write two things there: one record holding its own verified output, and the archive's index entry for it.
+
+- Save the delivered output verbatim: the decision table, every list after it, and any other section.
+- Give each table row its own heading, in table order, so an agent can open one role.
+- Remove anything the career records forbid storing, and anything private, such as a home address or credentials. Say what was removed.
+- Report the saved location, or say that the save failed and why. An unsaved review is still a complete review.
 
 For an explicit request to set up or reconnect a workspace, follow the [setup contract](setup-contract.md). Setup may create the selected workspace and routing; this does not authorize unrelated configuration changes, external publishing, or applications.
 
