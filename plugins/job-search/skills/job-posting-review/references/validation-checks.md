@@ -2,7 +2,9 @@
 
 Six checks always run: location or residency, work arrangement, posting status, prior application, pay floor, and user dealbreakers. The others run only when the posting raises the subject. A posting that says nothing about clearance passes the clearance check.
 
-Only explicit posting text can fail a check. Spell out a failed check in `Main reason`, for example: "Limited to Washington, DC residents; you live in Texas."
+Only explicit posting text can fail a check, with one exception. When a stated dealbreaker depends on a fact about the employer, such as its industry or nonprofit status, the employer's own website or an official government registry can also establish that fact. Examples of registries are the IRS Tax Exempt Organization Search and SEC EDGAR. Third-party sites, such as Wikipedia, Glassdoor, or news articles, cannot. When the posting leaves such a fact open and it would decide the check, look it up in these sources before you give `Confirm First`. Cite the page you used in Method.
+
+Spell out a failed check in `Main reason`, for example: "Limited to Washington, DC residents; you live in Texas."
 
 | Check | `Don't Apply` when | `Confirm First` when | List under evidence to confirm, with no Decision change |
 |---|---|---|---|
@@ -19,7 +21,7 @@ Only explicit posting text can fail a check. Spell out a failed check in `Main r
 | Pay floor | The top of the range, or of a stated hiring range for the user's location, is below the user's floor | The market high for an unposted range is below the user's floor | The user's floor is unknown |
 | Prior application | The user already applied, and the employer bars reapplying | An earlier application is found | A resume made for this employer is newer than the application log |
 | Legitimacy | Fee requests, or requests for bank details before an offer, or an employer domain that doesn't match | | Identity verification as a condition of employment |
-| User dealbreakers | The posting breaks a dealbreaker the user stated | The posting may break one | |
+| User dealbreakers | The posting, or an employer fact established from the employer's site or an official registry, breaks a dealbreaker the user stated | The posting may break one, or leaves open an employer fact that one depends on, and no allowed source settles the question | |
 
 ## Default assumptions
 

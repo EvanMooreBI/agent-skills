@@ -3,7 +3,7 @@ name: job-posting-review
 description: Use when reviewing or ranking job postings from URLs, PDFs, or pasted text to decide whether to apply, which resume to use, and what salary to request.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.3.0"
 ---
 
 # Job Posting Review
@@ -12,7 +12,7 @@ Read the [workspace and evidence contract](references/workspace-contract.md) whe
 
 Review one or more job postings and produce one decision table. Use the rules in the reference files exactly, so two runs on the same posting agree. For a deep report on one posting, use the `job-description-analyzer` skill instead.
 
-This skill recommends only. It never creates or edits a resume, submits an application, or writes personal facts into a skill.
+This skill recommends only. It never creates or edits a resume, submits an application, or writes personal facts into a skill. Its only write is saving its own output to a routed review archive.
 
 ## Workflow
 
@@ -23,6 +23,7 @@ This skill recommends only. It never creates or edits a resume, submits an appli
 5. **Audit requirements.** Build and audit a ledger for every role with [requirement audit](references/requirement-audit.md), including low-ranked roles.
 6. **Score.** Apply [scoring rules](references/scoring-rules.md) in order: Background Match, market pay, salary, Decision, then resume. When a market pay trigger applies, call the `job-market-pay-research` skill once for the whole batch.
 7. **Report.** Use the output format below.
+8. **Save.** When repository instructions or the workspace map name a review archive, save the verified output there before you hand it off. Follow the [review archive](references/workspace-contract.md#review-archive) rules. Name the saved location in the reply. With no archive routed, skip this step.
 
 Ask at most one grouped question before analysis, and only about items that could change a Decision. Do not ask about a degree row that allows equivalent experience; the [requirement audit](references/requirement-audit.md#equivalent-experience-degree-rows) grades it. When the user can't answer, continue as the validation checks direct.
 
@@ -44,7 +45,7 @@ After the table, add:
 
 1. **Check before applying.** Give each role except `Skip` and `Don't Apply` these lists, omitting any that are empty: unmet requirements, evidence to confirm, items not to claim, and pay conditions. Give `Skip` roles their pay conditions only. Pay conditions include the [typical new-hire zone](references/scoring-rules.md#typical-new-hire-zone) and [if asked for expectations](references/scoring-rules.md#if-asked-for-expectations) lines. State a grade or a fact. Do not use words like "thin" or "light" in place of a grade.
 2. **NEW resumes.** Give one line per NEW resume on why it is worth the effort.
-3. **Method.** State what you could not verify and list sources for any market data, with each source's Basis, Pay type, and date or reference period.
+3. **Method.** State what you could not verify and list sources for any market data, with each source's Basis, Pay type, and date or reference period. Cite the employer site or registry page for any employer fact taken from one to decide a dealbreaker check.
 
 ## Stop conditions
 

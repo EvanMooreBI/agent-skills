@@ -29,6 +29,8 @@ First read existing repository routing. Offer to reuse it. Ask the user where to
 | Resume catalog | References to actual resumes with role targets and last verified dates | [Resume catalog](templates/resume-catalog.md) |
 | Application log | Existing log, or a blank history table when none exists | [Application log](templates/application-log.md) |
 
+A [review archive](workspace-contract.md#review-archive) is optional. Map one only when the user asks for saved reviews.
+
 For each area persist the selected path or verified Drive URL/ID and the entry document in the [workspace map](templates/workspace.md). Never create a second copy merely because a name differs. For a new Drive area, create it in the selected parent and verify its returned location; populate native documents using the host's document workflow. An existing Sheet log or catalog stays a Sheet. Missing Drive capability blocks only that portion; ask the user to connect access or explicitly choose another destination.
 
 For a new application log use the template's fields; keep an existing schema and map its employer, role, posting identifier/URL, application date/status, and update date. Do not import fabricated application history. Existing rows are not rewritten by setup.
@@ -43,7 +45,7 @@ Ask for the maximum one-way driving miles and a local home-address file. There i
 
 ## 4. Persist routing and verify
 
-Use the selected repository's `.job-search.local/workspace.md` as the default locator, or reuse existing repository routing when sufficient. The five mapped areas can live anywhere the user selected; this local locator does not determine their storage.
+Use the selected repository's `.job-search.local/workspace.md` as the default locator, or reuse existing repository routing when sufficient. The mapped areas can live anywhere the user selected; this local locator does not determine their storage.
 
 For a new routing setup, add or update one bounded job-search section in the host's existing instruction file, using this template and preserving other content:
 
