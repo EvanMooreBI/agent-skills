@@ -3,7 +3,7 @@ name: resume-tailor
 description: Customize resume for specific job postings while maintaining truthfulness
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Resume Tailor
@@ -22,11 +22,13 @@ Use this skill when the user wants to:
 
 Use the `job-description-analyzer` skill first to know what to emphasize. Reuse its current requirement ledger when already available; do not run onboarding or rerequest routed documents.
 
+**Keywords:** For every tailoring, follow the [keyword alignment procedure](references/keyword-alignment.md). It extracts the posting's valuable terms, checks them against the user's keyword bank, asks the user once about unbanked terms, places only confirmed terms, and verifies them in the exported PDF. Its `scripts/keyword_bank.py` does the bookkeeping when a shell is available.
+
 ## Core Capabilities
 
 - Reorder experience sections by relevance to target role
 - Adjust professional summary for specific position
-- Add missing keywords from job description
+- Add missing supported keywords from the job description, using the keyword alignment procedure
 - Modify bullet points to match job requirements
 - Maintain authenticity while optimizing match
 - Create multiple targeted resume versions
@@ -41,7 +43,7 @@ Think of your full experience as a library of achievements. Tailoring means sele
 
 ### Step 1: Analyze the Job (Use Job Description Analyzer First)
 - Start from its graded requirement ledger. Tailor toward items the user's records support, and never add a claim for an item graded as unmet or unverified
-- Identify required skills and keywords
+- Identify required skills and keywords with the keyword alignment procedure
 - Note the company's priorities
 - Understand the role's primary responsibilities
 
@@ -144,7 +146,7 @@ The supplied evidence supports collaboration, not management, a department count
 
 **Target Position:** [Job Title]
 **Company:** [Company Name]
-**Match Score:** [From JD Analyzer]
+**Requirement ledger:** [From JD Analyzer]
 
 ### Summary Customization
 **Current:** [Your current summary]
@@ -217,11 +219,12 @@ The supplied evidence supports collaboration, not management, a department count
 - Add keywords that truthfully describe your work
 - Use exact phrasing from job description when accurate
 - Place keywords naturally in context
-- Include keywords in multiple locations (summary, skills, experience)
+- Put each key term in Skills and, where a supported bullet exists, in one bullet that evidences it
+- Never use hidden, white, or tiny text
 
 ### DON'T:
 - Add skills you don't actually have
-- Keyword stuff (repeating same term 10x)
+- Keyword stuff (more than about three uses of a term)
 - Create a different meaning than your actual experience
 - Sacrifice readability for keyword density
 
@@ -307,11 +310,13 @@ When tailoring a resume, provide:
 
 [Repeat for each relevant job]
 
+### Keyword Coverage
+[The Keyword coverage table from the keyword alignment procedure]
+
 ### Overall Changes Summary
 - Keywords added: X
 - Bullets modified: Y
 - Sections reordered: Yes/No
-- Estimated new match score: Z%
 ```
 
 ## Implementation Notes
@@ -320,4 +325,4 @@ When tailoring a resume, provide:
 - Keep tailoring changes documented for interview prep
 - Resolve factual claims through current records and user corrections; resumes remain downstream drafts
 - Never sacrifice ATS compatibility for tailoring
-- Test keyword match after tailoring
+- Verify keywords with the keyword alignment procedure's Verify step, including the exported PDF

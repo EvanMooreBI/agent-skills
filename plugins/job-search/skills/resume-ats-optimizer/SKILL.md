@@ -3,7 +3,7 @@ name: resume-ats-optimizer
 description: Optimize resumes for Applicant Tracking Systems, check ATS compatibility, and analyze keyword match
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Resume ATS Optimizer
@@ -27,19 +27,23 @@ Also use when the user provides a resume file and mentions they're applying to j
 - Parse resume and test ATS compatibility
 - Extract and analyze keywords against job descriptions
 - Identify formatting issues that break ATS parsers
-- Calculate match scores between resume and job postings
+- Report keyword coverage between a resume and a job posting
 - Suggest keyword additions and placements
 - Generate ATS-friendly formatting recommendations
 
-## The ATS Problem
+## How Screening Works
 
-75% of resumes are rejected by Applicant Tracking Systems before a human ever sees them. Companies use ATS to:
-- Filter out unqualified candidates automatically
-- Search for specific keywords from job requirements
-- Parse resumes into structured data
-- Rank candidates by keyword match percentage
+Recent research, all from 2025 or later:
 
-Common reasons resumes fail ATS:
+- In a February–March 2025 survey of 384 recruiters ([Jobscan](https://www.jobscan.co/state-of-the-job-search)), 99.7% said they filter applicants in their applicant tracking system (ATS), 76.4% filter on skills, and 55.3% on job title. Recruiters search for the posting's own words, so exact terms matter.
+- In a November 2025 study of 25 recruiters ([Enhancv, via IT Brief](https://itbrief.co.uk/story/study-reveals-ats-rarely-auto-rejects-cvs-debunks-75-myth)), 92% said their system does not auto-reject on resume content. Knockout questions, such as work authorization or location, cause most automatic rejections. The often-quoted claim that three quarters of resumes are auto-rejected traces to an unsourced 2012 sales pitch; do not repeat it.
+- Hidden text and injected instructions can move AI screening rankings, and vendors now detect them ([ACL Findings 2026](https://aclanthology.org/2026.findings-acl.142/); [Duke Pratt on USENIX Security 2026](https://pratt.duke.edu/news/thwarting-prompt-injection/)). Never use hidden, white, or tiny text.
+
+The recruiter studies were run by vendors that sell resume tools, so treat their percentages as rough signals. Vendor ranking algorithms are not public, so there is no reliable match-percentage target.
+
+For keyword work on a specific posting, follow the [keyword alignment procedure](../resume-tailor/references/keyword-alignment.md) from the `resume-tailor` skill. It covers extraction, the user's keyword bank, placement, and PDF verification.
+
+Common reasons a resume parses or searches badly:
 1. Poor formatting (tables, columns, headers/footers)
 2. Missing keywords from job description
 3. Inconsistent section headers
@@ -113,18 +117,9 @@ For each keyword in job description:
 3. Count frequency of mention
 4. Note location (summary, experience, skills)
 
-### Step 3: Calculate Match Score
+### Step 3: Report Coverage
 
-```
-Match Score = (Keywords Matched / Total Required Keywords) × 100
-
-Example:
-Job has 20 required keywords
-Your resume has 15 of them
-Match Score = 75%
-
-Target: 80%+ for strong match
-```
+List each keyword with its priority, where the posting uses it, and whether the resume has it: Present, Proposed, or Gap with the reason. Do not compute a match percentage; it implies a precision that opaque vendor algorithms do not support.
 
 ### Step 4: Keyword Placement Strategy
 
@@ -143,11 +138,11 @@ Target: 80%+ for strong match
 - Don't force keywords unnaturally
 - Use variations throughout
 
-**Keyword Density Guidelines:**
-- Critical keywords: Appear 2-4 times throughout resume
-- Important keywords: Appear 1-2 times
-- Don't keyword stuff - keep it natural
-- Vary phrasing (e.g., "led team" and "team leadership")
+**Keyword Placement Guidelines:**
+- Put each critical keyword in Skills, using the posting's exact phrasing, and, where a supported bullet exists, in one bullet that shows the evidence
+- Write an acronym's long form once, such as "User Acceptance Testing (UAT)"
+- Use a term about three times at most; more reads as stuffing
+- Add only keywords the user's records support
 
 ## Analysis Output Format
 
@@ -155,8 +150,6 @@ When analyzing a resume, provide this structured report:
 
 ```markdown
 # ATS COMPATIBILITY REPORT
-
-## Overall Score: [X]/100
 
 ### File Format Check ✅/❌
 - Format: [DOCX/PDF]
@@ -168,23 +161,15 @@ When analyzing a resume, provide this structured report:
 ❌ Contact info in header (move to body)
 ⚠️  Two different font sizes in skills section
 
-### Keyword Analysis
+### Keyword Coverage
 
-JOB REQUIREMENTS vs YOUR RESUME:
+Use the Keyword coverage table from the [keyword alignment procedure](../resume-tailor/references/keyword-alignment.md#keyword-coverage-table):
 
-**Critical Keywords (Must Have):**
-✅ Project Management - Found 3x
-✅ Agile/Scrum - Found 2x
-❌ Stakeholder Management - MISSING (mentioned 5x in JD)
-❌ Budget Management - MISSING (mentioned 3x in JD)
+| Term | Priority | Posting source | Status | Evidence |
+|---|---|---|---|---|
+| Stakeholder Management | P1 | Required | Gap: Unanswered | None yet; ask the user |
+| Process Improvement | P2 | Responsibilities (2x) | Present | Delivery record |
 
-**Important Keywords:**
-✅ Cross-functional teams - Found 1x
-⚠️  "Risk management" - You have "risk mitigation" (close but not exact match)
-✅ Process improvement - Found 2x
-
-**Match Score: 65%**
-Target: 80%+ recommended
 
 ### Recommended Changes
 
@@ -194,20 +179,18 @@ In Professional Summary, change:
 "Experienced project manager with proven track record..."
 
 To:
-"Experienced project manager with proven track record in stakeholder management and budget oversight..."
+"Experienced project manager with proven track record in stakeholder management..." (only if the user confirms stakeholder management)
 
-In Experience section, add bullet:
-"Managed stakeholder communication across 3 departments and executive leadership team"
-"Directed budget management for $2.5M project portfolio"
+In Experience section, ask before adding a bullet:
+Stakeholder management and budget management need evidence. Ask the user what they did and add a bullet only for supported work.
 
 **2. Fix Formatting:**
 - Move contact information from header to body of resume
 - Make all skill section items same font size (currently 10pt and 11pt mixed)
 
 **3. Strengthen Existing Keywords:**
-Change "risk mitigation" to "risk management" for exact match
+Ask whether the user's work covered risk management, not only risk mitigation. Change "risk mitigation" to "risk management" only if their evidence supports the broader term
 
-### Estimated New Match Score: 85%
 ```
 
 ## Common ATS Failure Patterns
@@ -306,21 +289,21 @@ When helping user optimize for ATS:
 
 1. ✅ Scan current resume for ATS compatibility issues
 2. ✅ Analyze job description for required keywords
-3. ✅ Calculate current match score
+3. ✅ Build the keyword coverage table
 4. ✅ Identify specific missing keywords
 5. ✅ Suggest exact placements for new keywords
 6. ✅ Flag formatting problems
 7. ✅ Provide before/after examples
-8. ✅ Re-score after suggested changes
+8. ✅ Recheck coverage after suggested changes, including the exported PDF
 9. ✅ Verify file format and naming
-10. ✅ Test with ATS simulator if possible
+10. ✅ Confirm the PDF text extracts cleanly
 
 ## Success Metrics
 
 After optimization, the resume should:
-- Score 80%+ match for target job descriptions
+- Carry every supported critical keyword from the posting
 - Pass ATS parsing test (all sections recognized)
 - Have zero formatting errors
-- Include all critical keywords 2-4x each
+- Use each critical keyword in Skills, and in an evidencing bullet where one exists, about three times at most
 - Read naturally (not keyword-stuffed)
 - Be ready to submit immediately
