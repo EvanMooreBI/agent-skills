@@ -190,7 +190,8 @@
       "name": "resume-ats-optimizer",
       "requires": [
         "career-context-builder",
-        "job-posting-review"
+        "job-posting-review",
+        "resume-tailor"
       ],
       "files": [
         "SKILL.md",
@@ -255,6 +256,7 @@
       ],
       "files": [
         "SKILL.md",
+        "references/keyword-alignment.md",
         "NOTICE.md",
         "LICENSES/ResumeSkills-MIT.txt"
       ]
