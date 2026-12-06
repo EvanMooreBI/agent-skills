@@ -98,41 +98,42 @@ Then count how many of the scored duties match the user's stated target work. If
 - Move down one level when one or none of the duties match, or when a department or label suggests the work may not be funded.
 - If both apply, make no move. The ladder stops at `Apply Now` and `Skip`.
 
-Then apply validation. Any failed check makes the final Decision `Don't Apply`. Otherwise, any `Confirm First` check makes it `Confirm First`, and `Main reason` gives the score-based Decision.
+Read any confirmed list of mandatory summary skills from the routed user preferences. Set the underlying recommendation to `Skip` when the summary explicitly requires a listed skill individually and its required ledger row grades None. A requirement that allows an alternative uses the ordinary scoring rules. Use the ordinary recommendation when the list is absent or unverified.
+
+Then apply validation. Any failed check makes the final Decision `Don't Apply`. Otherwise, any `Confirm First` check makes it `Confirm First`, and `Main reason` gives the underlying recommendation, such as `If cleared: Skip`.
 
 Sort order: `Apply Now`, `Confirm First`, `Apply, Low Effort`, `Long Shot`, `Skip`, `Don't Apply`.
 
-## Suggested Resume
+## Suggested Master Resume
 
-1. Build the catalog from resumes that actually exist. Read the full text of the two most likely candidates. Never invent a resume name. If no catalog is available, write `Unknown: no resume catalog`, ask for one, and finish the rest of the review.
-2. A resume made for this employer and role is the exact match. Use it as is, unless it claims something the records don't support; then use the light edit format and name the claim. An exact match applies at any Decision except `Skip` and `Don't Apply`.
-3. A resume made for a different employer can be a base for NEW. Use it directly only if its text names no employer or role target. Choose the resume with the highest coverage in step 4. Among equal choices, prefer the general resume, then the closest title, then the most recent.
-4. Score coverage. Take the five required rows whose exact terms the posting repeats most, skipping degree rows and breaking ties in posting order, and fill any gap with duties. Count an item if it appears in the resume's summary, skills, or first role.
-5. Find the fixable count. A missing item is fixable when the records hold Direct evidence that the resume doesn't show. The gap is fixable if coverage plus fixable items reaches 4.
-6. Estimate effort. Low means summary and skills only, up to 30 minutes. Medium also reorders or rewrites up to five bullets, up to 60 minutes. High is anything over 60 minutes.
-7. Apply the matrix, using the score-based Decision for `Confirm First` roles:
+1. Use the existing catalog. Start with resumes identified as masters. If the catalog has no master labels, consider verified reusable general and role-family versions. If no catalog is available, ask for it and finish the rest of the review. Keep an employer- or requisition-specific draft out of the master selection and mention it in handoff notes when useful.
+2. Read the full text of the two most likely eligible masters when available. Score coverage using the five required rows whose exact terms the posting repeats most, skipping degree rows and breaking ties in posting order. Fill any gap with duties. Count an item if it appears in the resume's summary, skills, or first role. Choose the highest coverage. Among equal choices, prefer the general resume, then the closest title, then the most recent.
+3. Find the fixable count. A missing item is fixable when the records hold Direct evidence that the resume doesn't show. The gap is fixable if coverage plus fixable items reaches 4.
+4. Estimate effort. Low means summary and skills only, up to 30 minutes. Medium also reorders or rewrites up to five bullets, up to 60 minutes. High is anything over 60 minutes.
+5. Apply the matrix, using the score-based Decision for `Confirm First` roles. Treat the recommendation as conditional on resolving the check. If a master recommended as is contains a material claim the records don't support, recommend light edits and name the claim to correct before use.
 
 | Decision | Coverage 4-5 | Coverage 3 | Coverage 0-2, fixable | Coverage 0-2, not fixable |
 |---|---|---|---|---|
-| `Apply Now` | Existing, as is | Existing, light edit | NEW | Existing, light edit; note the gap |
-| `Apply, Low Effort` | Existing, as is | Existing, as is | Existing, light edit | Existing, as is |
-| `Long Shot` | Existing, as is | Existing, as is | Existing, as is | Existing, as is |
-| `Skip` | None; name the best fit | Same | Same | Same |
+| `Apply Now` | No edits | Light edits | Tailored copy | Light edits (note the gap) |
+| `Apply, Low Effort` | No edits | No edits | Light edits | No edits |
+| `Long Shot` | No edits | No edits | No edits | No edits |
+| `Skip` | None (name the conditional best fit) | Same | Same | Same |
 | `Don't Apply` | None | None | None | None |
 
-Three limits apply to NEW:
+Three limits apply to tailored copies:
 
-- A `Confirm First` role never gets NEW. Use the light edit format, and say to reassess NEW once confirmed.
-- High effort changes NEW to a light edit, unless the role has the highest Suggested Requested Salary in the batch.
-- Recommend at most three NEW resumes per batch, choosing the highest Suggested Requested Salary. The others get a light edit.
+- If a `Confirm First` role would get a tailored copy, recommend light edits and say to reassess the copy once confirmed.
+- High effort changes a tailored copy to light edits unless the role has the highest Suggested Requested Salary in the batch.
+- Recommend at most three tailored copies per batch, choosing the highest Suggested Requested Salary. The others get light edits.
 
-Use these formats. Always use the highest-coverage resume as the base for a NEW resume.
+Use the exact catalog title of the suggested master and state the edit recommendation in the same cell. Edit advice applies to the application version.
 
-- ``NEW resume, based on `Resume_X` ``
-- `` `Resume_X`, as is ``
-- `` `Resume_X`, with a light edit ``
-- `None`, or ``None; if you apply anyway, `Resume_X` ``
+- `` `Resume_X` · No edits recommended ``
+- `` `Resume_X` · Light edits encouraged ``
+- `` `Resume_X` · Tailored copy encouraged ``
+- `None · Edits not assessed` for `Don't Apply`, or for `Skip` without a verified fallback. With a verified fallback for `Skip`, use `` `Resume_X` (if you apply anyway) · Edits not assessed ``.
+- `Unknown · Edits not assessed` when the catalog or a usable master cannot be verified. Explain what is missing in Method.
 
 ## Rows with no readable posting
 
-If no posting text can be found, write `Unknown` for `Pay Range`, `Not scored` for `Background Match`, `Confirm First` for `Decision`, and `Not set` for salary. For `Suggested Resume`, name an exact match if one exists, and otherwise write `None`. Job-board fragments that lack the requirements don't count as posting text.
+If no posting text can be found, write `Unknown` for `Pay Range`, `Not scored` for `Background Match`, `Confirm First` for `Decision`, and `Not set` for salary. Write `None · Edits not assessed` for `Suggested Master Resume`. Job-board fragments that lack the requirements don't count as posting text.

@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory)][string]$RequestPath,
     [string]$OutputDirectory,
     # Folder that holds the generator tables. Defaults to the local resource folder.
-    [string]$TablesPath
+    [string]$TablesPath,
+    [string]$DismountedConversionPath
 )
 
 Set-StrictMode -Version Latest
@@ -29,7 +30,11 @@ try {
         $tableProblems = @(Test-BffTables -Path (Get-BffTablesPath) -SkillRoot $skillRoot)
         if ($tableProblems.Count) { throw "The generator tables at $(Get-BffTablesPath) have $($tableProblems.Count) problem(s). Run scripts/Test-BrigadeTables.ps1 for the list. First: $($tableProblems[0])" }
     }
-    $model = if ($isFixedRoster) { New-BffFixedRoster -Request $request -SkillRoot $skillRoot } else { New-BffArmy -Request $request -SkillRoot $skillRoot }
+    $model = if ($isFixedRoster) {
+        New-BffFixedRoster -Request $request -SkillRoot $skillRoot -DismountedConversionPath $DismountedConversionPath
+    } else {
+        New-BffArmy -Request $request -SkillRoot $skillRoot -DismountedConversionPath $DismountedConversionPath
+    }
     $baseName = if ($isFixedRoster) { "Brigade Fire and Fury Fixed Unit Labels $(Get-Date -Format 'yyyy-MM-dd-HHmmss')" } else { "Brigade Fire and Fury Unit Labels $(Get-Date -Format 'yyyy-MM-dd')" }
     $deliveryDirectory = if ($isFixedRoster) { Join-Path $outputDirectoryFull $baseName } else { $outputDirectoryFull }
     $supplementName = if ($isFixedRoster) { "$baseName - Normalized Roster.json" } else { "$baseName - Generation Log.csv" }

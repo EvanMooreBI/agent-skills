@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code with the Codex CLI and Python 3, in a git repository. Codex is billed to a ChatGPT plan, or to an OpenAI API key when an administrator locks the computer to API billing. Commands are given for PowerShell and bash. Tested only on Windows 11 with Codex CLI 0.163.0.
 metadata:
   author: EvanMooreBI
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 # Subagent Orchestration
 
@@ -58,10 +58,16 @@ When a preflight check fails, tell the user which one failed and what it costs t
 | ChatGPT mode, and Codex is not signed in with ChatGPT | Ask the user to run `codex login` in their own terminal and choose ChatGPT sign-in. The login opens a browser, so the agent cannot complete it. |
 | API mode, and Codex has no API key | Tell the user to sign in in their own terminal with the commands in [references/billing.md](references/billing.md#use-the-openai-api), which pipe the key to `codex login --with-api-key`. That page recommends keeping the key in the system keyring. Never ask for the key, and never set it. |
 | The user wants the other billing mode | Point the user to [references/billing.md](references/billing.md). Changing the mode needs an elevated or `sudo` command, which the user runs. |
-| A default model slug is missing | Show the slugs that are listed and ask which to use for the light and strong roles. Use those slugs for the rest of the session. |
+| A default model slug is missing | Follow [Model availability](#model-availability) before selecting a fallback. |
 | The working folder is not a git repository | `codex exec` refuses to start outside a repository, even read-only (verified on Codex CLI 0.163.0, 2026-11-01). Point `-C` at a repository, or ask the user to initialize one. Worktrees and review also need a repository. |
 
 Rerun the preflight after any fix. If the user declines setup, use the fallbacks for the rest of the session and say so once.
+
+#### Model availability
+
+Use this check when preflight lacks a model slug or a run reports an unsupported model or `model_not_found`. Compare `codex --version`, the installation channel's current official release, and the cache's `client_version` and advertised slugs if the cache is readable. Check the account and access method through the normal status command and the current model availability guidance. Search the exact error if the cause remains unclear.
+
+Apply an authorized fix or give the user the exact command for their installation channel and explain why it is needed. Rerun preflight after the fix. If the requested model remains unavailable, show the supported slugs and ask which to use for the affected roles. Follow the existing billing and sign-in rules.
 
 ## Routing
 
@@ -215,6 +221,7 @@ Every command runs through the [billing](#billing) wrapper and carries two more 
 Read-only run, PowerShell:
 
 ```powershell
+[void][System.IO.Directory]::CreateDirectory('<scratchpad>')
 $out = Join-Path '<scratchpad>' '<model>-<slug>.md'
 $null | python '<skill-dir>/scripts/codex_guard.py' exec -m <model> -c model_reasoning_effort=<effort> -c agents.max_depth=0 --disable apps -s read-only --ephemeral --color never -C '<repo>' -o $out '<prompt>' *> "$out.log"
 ```
@@ -222,6 +229,7 @@ $null | python '<skill-dir>/scripts/codex_guard.py' exec -m <model> -c model_rea
 Read-only run, bash:
 
 ```bash
+mkdir -p -- '<scratchpad>' || exit 1
 out='<scratchpad>/<model>-<slug>.md'
 python3 '<skill-dir>/scripts/codex_guard.py' exec -m <model> -c model_reasoning_effort=<effort> -c agents.max_depth=0 --disable apps -s read-only --ephemeral --color never -C '<repo>' -o "$out" '<prompt>' < /dev/null > "$out.log" 2>&1
 ```
@@ -231,11 +239,14 @@ For a write run, use the same command with `-s workspace-write` and `-C '<worktr
 Review, run from the repository or worktree root. Use `--uncommitted` for working-tree changes, `--base <base>` for a branch, or `--commit <sha>` for one commit.
 
 ```powershell
+[void][System.IO.Directory]::CreateDirectory('<scratchpad>')
 $out = Join-Path '<scratchpad>' 'sol-review-<slug>.md'
 $null | python '<skill-dir>/scripts/codex_guard.py' exec -s read-only -c agents.max_depth=0 --disable apps review -m <strong-model> -c model_reasoning_effort=<effort> --base <base> --ephemeral -o $out *> "$out.log"
 ```
 
-In bash, drop `$null | `, use `python3`, and replace the redirect with `< /dev/null > "$out.log" 2>&1`.
+In Bash, create the directory with `mkdir -p -- '<scratchpad>' || exit 1` and set `out='<scratchpad>/sol-review-<slug>.md'`. Use `python3` without the PowerShell input pipe and use `< /dev/null > "$out.log" 2>&1` for redirection.
+
+If the installed CLI offers custom review instructions, use the review prompt by itself and state the files and comparison in that prompt. Use the documented diff flags for built-in target selection.
 
 `-s read-only`, `-c agents.max_depth=0`, and `--disable apps` go before `review` because they are `exec` options. Without `-s read-only`, review inherits any write-enabled sandbox from the user or repository config.
 
@@ -246,6 +257,7 @@ A prompt must not begin with `-`. Codex parses a leading `-nosubagents` as an un
 - Use `run_in_background` for runs expected to take more than 2 minutes, and wait for the completion notice instead of polling. Write runs and Sol runs usually take several minutes, so run them in the background.
 - Stopping a background task stops its shell, but `codex.exe` can keep running and keep editing the worktree. After you stop a run, find any leftover `codex exec` process and stop it before you start another run in the same worktree. In PowerShell: `Get-CimInstance Win32_Process -Filter "Name like 'codex%'" | Where-Object CommandLine -like '*exec*' | Select-Object ProcessId, CreationDate, CommandLine`. Match the start time and command line to your run, then `Stop-Process -Id <id>`. Never stop Codex processes you did not start, such as the Codex app's `app-server`.
 - On a non-zero exit, read the last 5 lines of the log.
+  - For an unsupported model or `model_not_found`, follow [Model availability](#model-availability).
   - A usage-limit error means Codex is unavailable until the reset time it states. Switch to the fallbacks until then.
   - A sandbox startup error, such as `CreateProcessAsUserW failed: 5 (Access is denied.)` on Windows, means the Codex sandbox cannot run on this machine. Use the fallbacks for the rest of the session and tell the user once. Never retry without the sandbox.
 - A run that starts but reports that its sandbox blocked a command, such as a test runner, PowerShell, or `git`, is not a startup error. Keep using Codex, and run the blocked checks in the main thread. Seen on Windows 11 with Codex CLI 0.163.0 (2026-11-01).
@@ -261,7 +273,9 @@ Every read-only prompt also states:
 3. "Read-only. Do not edit files."
 4. The output format: at most 40 lines, one finding per line as `path:line - claim`, and `UNKNOWN` where the answer is not in the files.
 
-A requirements, design, plan, or task-list critique also states: "Report only material issues: issues that would change an outcome on a realistic input, or that contradict another rule." Without this bar, any precise rule set yields findings, and fixing them grows the plan.
+A requirements, design, plan, or task-list critique also states: "Report only material issues: issues that would change an outcome on a realistic input, or that contradict another rule." It also states the deployment context and that simplicity is a requirement, using the reviewer clause in the `overengineering-triage` skill. Without these, any precise rule set yields findings, and fixing them grows the plan.
+
+For either critique runner, name the corpus, fixtures, callers, or configuration that define realistic inputs. List decisions already made and facts already verified. A finding cites an observed input or explains a reachable hypothetical. A challenge to a settled item cites the contradictory evidence.
 
 Every write prompt also states:
 
@@ -276,7 +290,7 @@ Every write prompt also states:
 
 A delegated agent may not be able to read remote sources such as Google Docs, Google Drive, Notion, or pages behind a login. Codex runs with `--disable apps`, and Claude subagents may lack the session's connectors. When the delegated work needs a remote source:
 
-1. In the main thread, export the source to Markdown in the scratchpad, for example `<scratchpad>/<slug>-source.md`. Use the connector's text export where one exists. Put the source title, ID, and export time at the top of the file.
+1. In the main thread, create the scratchpad directory as shown under [Commands](#commands). Export the source to Markdown there, for example `<scratchpad>/<slug>-source.md`. Use the connector's text export where one exists. Put the source title, ID, and export time at the top of the file.
 2. List that path in the prompt's paths in scope, and state that the file is a read-only snapshot of the remote source.
 3. Check the agent's output against the snapshot. Make any changes to the remote source from the main thread. Never give the agent connector access instead.
 4. Delete the snapshot when the task ends unless the user asks to keep it.
@@ -288,18 +302,19 @@ Codex output is a lead, not a fact. Before acting on a claim, read only the cite
 ## Review loop
 
 1. After implementation, pick the review effort from the Sol table and run Sol review. Use `--base <base>` for a worktree branch.
-2. Fix actionable findings inside the task's scope. Ignore style preferences the repository does not enforce.
+2. Fix actionable findings inside the task's scope. Before adopting a finding that adds a mechanism, such as a rule, fallback, option, check, or file, triage it with the `overengineering-triage` skill. Ignore style preferences the repository does not enforce.
 3. Rerun the review. Stop when no finding remains that step 2 would fix, or after 3 rounds.
 4. In the main thread, record each finding from any round that was not fixed, except style preferences ignored in step 2, in the plan or spec that owns the task. Give each one a disposition and a one-line reason: deferred (later work), won't fix (accepted as is), or rejected (the finding is wrong). Record the claim and its disposition, not the raw review output. Commit that edit with the task's other changes. If the task has no plan or spec, list these findings under the one-line result in step 5 instead.
-5. Report the result in one line: rounds run, findings fixed, findings left.
+5. Report the result in one line: rounds run, findings fixed, findings left, and whether the last round's fixes were reviewed.
 
 ## Analysis loop
 
 1. Before the first round, review the plan or spec yourself against the user's original request, and cut anything the request did not ask for.
 2. Run the Analysis row with the materiality line from the Prompt contract.
-3. Fix material findings inside the request's scope, then rerun. Stop when no material finding remains, or after 3 rounds.
+3. Triage the round's findings with the `overengineering-triage` skill in the main thread. Fix the material findings it adopts or simplifies inside the request's scope, using the smaller fix for a simplified one, then rerun. Stop when no material finding remains, or after 3 rounds.
 4. Stop early and re-scope with the user when a round's fixes add more rules than they remove, or when the plan has grown beyond the request.
-5. Record unfixed findings and report the result as in steps 4 and 5 of the Review loop.
+5. When a finding was rejected because the prompt omitted known context, correct the prompt before the next round. Record reusable omissions in the project's lesson records.
+6. Record unfixed findings and report the result as in steps 4 and 5 of the Review loop.
 
 ## Report
 

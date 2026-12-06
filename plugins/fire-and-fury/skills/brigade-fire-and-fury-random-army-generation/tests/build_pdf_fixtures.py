@@ -54,6 +54,10 @@ def synthetic_fixtures(directory):
     cases['last-row-pair']=mixed
     mixed=boundary(9);mixed['brigades'][1]['Type']='Cavalry';cases['mixed-row-holes']=mixed
     for name, data in cases.items():
+        for row in data['brigades']:
+            if row['Type'] == 'Cavalry':
+                # The invented conversion maps nine mounted stands to five.
+                row['dismounted'] = dict(stands=5, effectiveness='5/4/3', source='synthetic fixture')
         target = directory/name
         target.mkdir()
         write_json(target/'model.json', dict(RenderData=data))

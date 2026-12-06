@@ -28,6 +28,8 @@ Drive work requires the host's authenticated read/write capabilities for the sel
 
 ## Preferences and commuting
 
+Read any confirmed list of mandatory summary skills for the [Skip rule](scoring-rules.md#decision) from the existing private preferences. If the user has no confirmed list, use the ordinary Decision rules.
+
 Seed defaults only during explicitly requested setup: country USA, currency USD, remote and local on-site/hybrid allowed, and US citizen proposed for confirmation. Until confirmed, citizenship remains unknown. Existing confirmed values override defaults. Never infer citizenship or authorization from employment history.
 
 Ask the user for their home address and maximum one-way driving miles; there is no guessed mileage default. Keep the address only in a chosen local file, by default `.job-search.local/home-address.md`. Ensure the containing directory is Git-ignored before writing personal values. For a file outside a Git repository, keep it outside shared/exported folders. Never copy the address into Drive preferences, repository instructions, public outputs, or shared packages.
@@ -52,7 +54,7 @@ Ordinary reviews read career context and return recommendations. Apart from the 
 A review archive is optional. It lets other agents, such as one that prepares applications, read a finished review. Use one only when repository instructions or the workspace map name it, and follow their file, naming, commit, and push rules. A review may write two things there: one record holding its own verified output, and the archive's index entry for it.
 
 - Save the delivered output verbatim: the decision table, every list after it, and any other section.
-- Give each table row its own heading, in table order, so an agent can open one role.
+- Preserve each role heading and any linked handoff notes in the same record, in table order, so an agent can open one role and find its notes.
 - Remove anything the career records forbid storing, and anything private, such as a home address or credentials. Say what was removed.
 - Report the saved location, or say that the save failed and why. An unsaved review is still a complete review.
 
