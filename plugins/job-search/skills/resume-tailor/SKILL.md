@@ -3,7 +3,7 @@ name: resume-tailor
 description: Customize resume for specific job postings while maintaining truthfulness
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.2.1"
 ---
 
 # Resume Tailor
