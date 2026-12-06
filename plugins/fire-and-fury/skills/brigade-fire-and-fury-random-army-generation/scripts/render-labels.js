@@ -157,11 +157,20 @@ function abbreviation(map, input) {
 }
 
 function makeBrigadeLabel(row, division, dismounted = false) {
-  const effectiveness = (sourceContext.api.CONFIG.effectiveness[value(row.Morale)] || {})[Number(row.Stands)] || value(row.Morale);
+  const ratingsByStand = sourceContext.api.CONFIG.effectiveness[value(row.Morale)] || {};
+  let effectiveness = ratingsByStand[Number(row.Stands)] || value(row.Morale);
+  if (dismounted) {
+    const stats = row.dismounted;
+    if (!stats || !Number.isInteger(stats.stands) || stats.stands > Number(row.Stands)
+        || !ratingsByStand[stats.stands] || stats.effectiveness !== ratingsByStand[stats.stands]) {
+      fail(`Missing or invalid dismounted ratings for ${value(row["Brigade Name"])}.`);
+    }
+    effectiveness = stats.effectiveness;
+  }
   return {
     role: "brigade",
-    parent: `(${division.commander})`,
-    name: `${dismounted ? "Dismounted " : ""}${value(row["Brigade Name"])}`,
+    parent: dismounted ? "(Dismounted)" : `(${division.commander})`,
+    name: value(row["Brigade Name"]),
     exceptional: truthy(row["Exceptional Leader"]),
     ratings: [
       abbreviation(sourceContext.api.CONFIG.abbreviations.experience, row.Experience),
@@ -224,7 +233,7 @@ function buildLocalSideModels(input) {
       });
       const belongs = unit => unit.side === side && value(unit.corpsId).toLowerCase() === name.toLowerCase();
       const unassigned = (input.unassignedBrigades || []).filter(belongs).map((unit,i) => {
-        const b = {"Brigade Name":unit.name, Type:unit.type, Stands:unit.stands, Experience:unit.experience, Morale:unit.morale, Weapon:unit.weapon, "Exceptional Leader":unit.exceptionalLeader};
+        const b = {"Brigade Name":unit.name, Type:unit.type, Stands:unit.stands, Experience:unit.experience, Morale:unit.morale, Weapon:unit.weapon, "Exceptional Leader":unit.exceptionalLeader, dismounted:unit.dismounted};
         const id = `${key}:unassigned:${i}`;
         return { ...makeBrigadeLabel(b,{commander}), id, ...(unit.type === "Cavalry" ? {dismounted: {...makeBrigadeLabel(b,{commander},true),id:`${id}:dismounted`}} : {}) };
       }).concat((input.standaloneArtillery || []).filter(belongs).map((unit,i) => ({...makeStandaloneArtilleryLabel(unit),id:`${key}:standalone:${i}`})));

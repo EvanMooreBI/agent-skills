@@ -97,14 +97,11 @@ Identify three types:
 
 ### Step 3: Calculate Match Score
 
-Build and grade the requirement ledger with the requirement audit in the `job-posting-review` skill before you score. It splits bundled requirements, grades each named item against the user's records, and calculates years of experience from dates. Then calculate the match with that skill's Background Match rules and read it against its score-based Decision bands. Do not count whole requirements as met, and do not soften an unmet item as "thin."
+Build and grade the requirement ledger with the requirement audit in the `job-posting-review` skill before you score. It splits bundled requirements, grades each named item against the user's records, and calculates years of experience from dates. Calculate the match with that skill's Background Match rules and use its Decision rules, including confirmed user preferences and validation. Use the ledger grade to describe each unmet item.
 
 ### Step 4: Gap Analysis
 
-For each missing requirement:
-- **Critical gap**: Deal-breaker (don't apply)
-- **Major gap**: Significant but addressable (mention in cover letter)
-- **Minor gap**: Easy to learn (downplay or emphasize related skills)
+Explain what each missing requirement would prevent the applicant from doing and cite the grade and evidence. Use the shared Decision rules for the recommendation. For an addressable gap, describe only supported transferable experience or a specific skill the applicant can learn.
 
 ### Step 5: Red Flag Detection
 

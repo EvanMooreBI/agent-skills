@@ -5,6 +5,7 @@ param([string]$SourceRoot,[string]$TablesPath)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $skillRoot=Split-Path $PSScriptRoot -Parent
+$conversionPath = Join-Path $PSScriptRoot 'fixtures/dismounted-cavalry-stands.csv'
 $sourceRoot = if ($SourceRoot) { (Resolve-Path -LiteralPath $SourceRoot -ErrorAction Stop).Path } else { $null }
 if (-not $TablesPath) { $TablesPath = Join-Path $PSScriptRoot 'fixtures/synthetic-tables' }
 
@@ -57,12 +58,14 @@ foreach($name in 'Code.gs','LabelPdf.html'){
 Import-Module (Join-Path $skillRoot 'scripts/BrigadeFireAndFury.psm1') -Force
 Set-BffTablesPath $TablesPath
 $request=Get-Content (Join-Path $PSScriptRoot 'fixtures/request-mid-war.json') -Raw|ConvertFrom-Json
-$model=New-BffArmy $request $skillRoot -TestMode -TestRollSequence (1..1000|ForEach-Object{(($_-1)%10)+1})
+$model=New-BffArmy $request $skillRoot -DismountedConversionPath $conversionPath -TestMode -TestRollSequence (1..1000|ForEach-Object{(($_-1)%10)+1})
+$model.RenderData.divisions[1].Commander = $model.RenderData.divisions[0].Commander
 $render=Invoke-LocalRenderer $model.RenderData 'bff-render-test'
 try{
     $data=Get-Content $render.Manifest -Raw|ConvertFrom-Json
     $content=Get-Content $render.Html -Raw
     Assert-True ($data.pageCount -ge 2) 'random-page-count'
+    Assert-True ($content -match 'data-division-key="USA-D1"' -and $content -match 'data-division-key="USA-D2"') 'shared-surname-keeps-distinct-divisions'
     Assert-True ($data.rendererMode -eq 'local-24mm-by-25mm') 'random-renderer-mode'
     Assert-True ($data.textFittingMode -eq 'browser-measured-shrink-only') 'random-text-fitting-mode'
     Assert-Near $data.labelWidthPt (24*72/25.4) 0.001 'random-label-width'
@@ -77,12 +80,12 @@ try{
     Assert-Near ($brigadeLayout.Baselines[1]-$brigadeLayout.Baselines[0]) 14 0.001 'random-three-row-first-gap'
     Assert-Near ($brigadeLayout.Baselines[2]-$brigadeLayout.Baselines[1]) 14 0.001 'random-three-row-second-gap'
     Assert-Near ($brigadeLayout.Baselines[0]-$brigadeLayout.Top) (Get-ExpectedFirstBaseline 3) 0.001 'random-three-row-centered'
-    Assert-True ($content -match 'USA - Eastern - Mid War' -and $content -match 'CSA - Eastern - Mid War' -and $content -match '>Dismounted ') 'random-rendered-content'
+    Assert-True ($content -match 'USA - Eastern - Mid War' -and $content -match 'CSA - Eastern - Mid War' -and $content -match '>\(Dismounted\)<') 'random-rendered-content'
     "TEST|renderer-output|PASS|pages=$($data.pageCount) labels=$($data.labelCount)"
 }finally{if(Test-Path $render.Directory){Remove-Item $render.Directory -Recurse -Force}}
 
 $fixedRequest=Get-Content (Join-Path $PSScriptRoot 'fixtures/request-fixed-historical.json') -Raw|ConvertFrom-Json
-$fixedModel=New-BffFixedRoster $fixedRequest $skillRoot
+$fixedModel=New-BffFixedRoster $fixedRequest $skillRoot -DismountedConversionPath $conversionPath
 $render=Invoke-LocalRenderer $fixedModel.RenderData 'bff-fixed-render-test'
 try{
     $data=Get-Content $render.Manifest -Raw|ConvertFrom-Json
@@ -112,7 +115,7 @@ $leaderRequest=$fixedRequest|ConvertTo-Json -Depth 20|ConvertFrom-Json
 foreach($collection in 'corps','divisions','brigades'){
     $leaderRequest.$collection[0]|Add-Member -NotePropertyName exceptionalLeader -NotePropertyValue $true
 }
-$leaderModel=New-BffFixedRoster $leaderRequest $skillRoot
+$leaderModel=New-BffFixedRoster $leaderRequest $skillRoot -DismountedConversionPath $conversionPath
 $render=Invoke-LocalRenderer $leaderModel.RenderData 'bff-exceptional-render-test'
 try{
     $data=Get-Content $render.Manifest -Raw|ConvertFrom-Json
