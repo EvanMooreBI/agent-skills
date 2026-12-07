@@ -1,9 +1,9 @@
 ---
 name: job-posting-review
-description: Use when reviewing or ranking job postings from URLs, PDFs, or pasted text to decide whether to apply, which resume to use, and what salary to request.
+description: Use when reviewing or ranking job postings from URLs, PDFs, or pasted text to decide whether to apply, which master resume to start from, whether to tailor it for the role, and what salary to request.
 license: MIT
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # Job Posting Review
@@ -31,20 +31,22 @@ Ask at most one grouped question before analysis, and only about items that coul
 
 Use these columns in this order:
 
-| # | Role | Pay Range | Background Match | Decision | Main reason | Main risk | Suggested Resume | Suggested Requested Salary |
-|---|---|---|---|---|---|---|---|---|
+| # | Role | Pay Range | Background Match | Decision | Main reason | Main risk | Suggested Master Resume | Suggested Requested Salary | Handoff Notes |
+|---|---|---|---|---|---|---|---|---|---|
 
 - Write one row per role. Sort by Decision in the order the scoring rules give, then by Background Match, highest first.
 - Write `Role` as the title and company linked to the actual posting URL when a link exists. Otherwise put the source in parentheses: `Title, Company (PDF)`, `(Pasted)`, `(Screenshot)`, or `(Email)`.
 - Write `Pay Range` as the posted range for the user's location. With no posted range, write `Not listed; market $X-$YK (est.)`.
 - In `Main reason`, spell out any failed validation check, such as "Limited to Washington, DC residents; you live in Texas."
 - In `Main risk`, name every unmet required item, meaning each required row graded Partial, None, or Unverified. With more than three, name the three most serious and add the count, such as "+2 more". Also name any [floor gap](references/scoring-rules.md#floor-gap); it does not count toward the three.
-- Use only the Suggested Resume formats in the scoring rules.
+- In `Suggested Master Resume`, give the master title and edit recommendation using the [scoring rules](references/scoring-rules.md#suggested-master-resume). The master is a suggested starting point for the application.
+- In `Handoff Notes`, link to the role section when it includes handoff notes. For row 2, use `R2` as the link text and `#r2` as the destination. Otherwise write `—`.
 
 After the table, add:
 
-1. **Check before applying.** Give each role except `Skip` and `Don't Apply` these lists, omitting any that are empty: unmet requirements, evidence to confirm, items not to claim, and pay conditions. Give `Skip` roles their pay conditions only. Pay conditions include the [typical new-hire zone](references/scoring-rules.md#typical-new-hire-zone) and [if asked for expectations](references/scoring-rules.md#if-asked-for-expectations) lines. State a grade or a fact. Do not use words like "thin" or "light" in place of a grade.
-2. **NEW resumes.** Give one line per NEW resume on why it is worth the effort.
+1. **Check before applying.** Use one `### R<n>` heading per table row in table order, where `n` is its displayed rank. Give each role except `Skip` and `Don't Apply` these lists, omitting any that are empty: unmet requirements, evidence to confirm, items not to claim, and pay conditions. Give `Skip` roles their pay conditions only. Pay conditions include the [typical new-hire zone](references/scoring-rules.md#typical-new-hire-zone) and [if asked for expectations](references/scoring-rules.md#if-asked-for-expectations) lines. State a grade or a fact. Do not use words like "thin" or "light" in place of a grade. Write `No application checks.` when a role has no lists.
+   - Add optional **Handoff notes** in the role section when the evidence gathered gives the next agent something useful to act on. Explain why the master or edit advice fits, point to the posting requirement and supporting record or section, and identify the resume bullet by role and opening words when relevant. Include draft wording or a suggested move when it helps. Label uncertain claims and preserve attribution and source usage limits. Notes can also explain what to retain when no edits are recommended. These are leads for the next agent to check against current sources. Use the existing evidence and follow the [archive content limits](references/workspace-contract.md#review-archive).
+2. **NEW resumes.** Give one line per role marked `Tailored copy encouraged` explaining why the work is worthwhile.
 3. **Method.** State what you could not verify and list sources for any market data, with each source's Basis, Pay type, and date or reference period. Cite the employer site or registry page for any employer fact taken from one to decide a dealbreaker check.
 
 ## Stop conditions

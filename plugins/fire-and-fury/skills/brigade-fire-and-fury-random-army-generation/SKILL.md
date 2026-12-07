@@ -21,9 +21,11 @@ the printable 24 mm by 25 mm labels.
 
 ## Local resources
 
-The generator tables come from the rulebook, so this skill cannot ship them. [local-resources.json](local-resources.json) lists the one resource, `generator-tables`. Random armies require it. Fixed rosters do not, because they use only the bundled effectiveness table.
+Random armies require the `generator-tables` resource from the rulebook. Any roster with cavalry also needs the `dismounted-conversion` resource. See [local-resources.json](local-resources.json).
 
 Before a random-army request, look for the tables in `$AGENT_SKILLS_LOCAL/brigade-fire-and-fury-random-army-generation/generator-tables/`, then in `~/.agent-skills/local/brigade-fire-and-fury-random-army-generation/generator-tables/`. If neither folder holds `01_force_balance_matchups.csv`, tell the user that random armies need the tables and offer the setup below. Run `pwsh -NoProfile -File scripts/Test-BrigadeTables.ps1` to check a folder.
+
+For cavalry, look for `dismounted-conversion/dismounted-cavalry-stands.csv` under the same per-skill roots. Use `-DismountedConversionPath <csv>` for a different file. The CSV has `cavalry_stands,dismounted_stands` columns and one row per mounted count. Both counts must be whole numbers from 2 to 25. The dismounted count must be at or below the mounted count. Use a verified conversion table for the requested rules. Export stops if any cavalry unit lacks a valid mapping.
 
 ### Set up your rulebook tables
 
@@ -43,7 +45,7 @@ Make this quick for the user. They only take photos. You do the transcription.
 - Generates corps, divisions, brigades, batteries, leaders, strengths, experience, morale, effectiveness, and weapons in source order.
 - Applies approved cavalry-container, morale-clamp, repeater-cap, and Heavy Rifle rules.
 - Selects only source-backed historical commander names.
-- Creates mounted and dismounted cavalry pairs in the same column, with a vertical connector.
+- Creates mounted and dismounted cavalry pairs with separate effectiveness ratings and a vertical connector.
 - Creates local labels that are 24 mm wide by 25 mm high, with one Corps parent
   for each visible Corps group.
 - Records every roll, modifier, substitution, name source, balance measure, and validation result.
@@ -195,7 +197,9 @@ Security depends on local validation and a closed production interface. Request 
 - Mid- and late-war cavalry uses a display-only `Independent Cavalry` corps. It receives no commander and no corps roll. Its real cavalry division receives a commander and leader roll.
 - A source command of one independent division uses a display-only renderer parent. It receives no corps commander and no corps roll.
 - Historical commander selection uses the selected period, then prefers the selected theater and uses a documented cross-theater fallback only within that period. A supplied year is scenario context because the roster contains dated battle snapshots rather than a complete command chronology. It never invents a person.
-- Confederate possessive-name collisions use the full commander name and are recorded in the CSV.
+- Generated corps, divisions, and brigades print commander surnames. Formation IDs preserve the groupings when surnames repeat, and the CSV records full identities. Cavalry has first claim on documented brigade commanders within each theater tier. The CSV records any fallback.
+- Generated field batteries use labels such as `B1` and `B2`. Generated horse batteries use `Horse Art.`. Fixed rosters use the supplied battery names.
+- Dismounted labels put `(Dismounted)` above the surname. The converted count and the unit's morale determine effectiveness. The audit records both counts, both ratings, and the CSV source.
 - The complete Fresh/Worn/Spent value is one atomic lookup result.
 
 ## Examples

@@ -101,6 +101,16 @@ class PackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "escapes its root"):
             builder.collect(self.root)
 
+    def test_only_skill_scripts_may_be_python(self):
+        files = builder.collect(self.root)
+        self.assertIn("skills/application-form-filler/scripts/field_audit.py", files)
+        target = self.root / "plugins/job-search/skills/resume-tailor/tools/run.py"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("print()", encoding="utf-8")
+        self.change_manifest(lambda m: next(s for s in m["skills"] if s["name"] == "resume-tailor")["files"].append("tools/run.py"))
+        with self.assertRaisesRegex(ValueError, "unsupported export"):
+            builder.collect(self.root)
+
     def test_absolute_paths_and_aliases_are_refused(self):
         for path in ("C:/private.md", "/private.md", "a/./b.md", "a//b.md"):
             with self.subTest(path=path), self.assertRaises(ValueError):

@@ -17,7 +17,7 @@ Build the endpoint from the IDs in the posting URL and fetch it with `curl` and 
 | Host | Posting URL shape | Endpoint | Read |
 |---|---|---|---|
 | Greenhouse, including sites that use `gh_jid` | `<employer>/job?gh_jid=<id>` or `job-boards.greenhouse.io/<board>/jobs/<id>` | `https://boards-api.greenhouse.io/v1/boards/<board>/jobs/<id>?questions=true` | `content`, `location`, `first_published`, `updated_at`, `questions` |
-| Workday | `<tenant>.wd1.myworkdayjobs.com/<site>/job/<location>/<slug>` | `https://<tenant>.wd1.myworkdayjobs.com/wday/cxs/<tenant>/<site>/job/<location>/<slug>` with `Accept: application/json` | `jobPostingInfo.jobDescription`, `startDate`, `endDate`, `canApply` |
+| Workday | `<tenant>.wdN.myworkdayjobs.com/[<locale>/]<site>/job/<location>/<slug>` | `https://<posting-host>/wday/cxs/<tenant>/<site>/job/<location>/<slug>` with `Accept: application/json` | `jobPostingInfo.jobDescription`, `startDate`, `endDate`, `canApply` |
 | Lever | `jobs.lever.co/<company>/<id>` | `https://api.lever.co/v0/postings/<company>/<id>` | `text`, `descriptionPlain`, `lists`, `salaryRange`, `categories` |
 | iCIMS | `careers-<co>.icims.com/jobs/<id>/<slug>/job?...` | The same path with only `?in_iframe=1`. Some tenants return an AWS WAF "Human Verification" page for both URLs; then use an aggregator copy or ask the user for the text | JSON-LD `datePosted`, plus the page body |
 | ADP Workforce Now | `workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=<cid>&ccId=<ccId>&jobId=<id>` | `https://workforcenow.adp.com/mascsr/default/careercenter/public/events/staffing/v1/job-requisitions/<id>?cid=<cid>&ccId=<ccId>&lang=en_US&locale=en_US` with `Accept: application/json` | `requisitionTitle`, `requisitionDescription`, `payGradeRange`, `postDate` |
@@ -25,6 +25,8 @@ Build the endpoint from the IDs in the posting URL and fetch it with `curl` and 
 | Oracle Recruiting Cloud | `<host>.oraclecloud.com/hcmUI/CandidateExperience/<lang>/sites/<site>/job/<id>` | `https://<host>.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=ById;Id="<id>",siteNumber=<site>` with `Accept: application/json` | `items[0]`: `Title`, `ExternalDescriptionStr`, `WorkplaceType`, `PrimaryLocation`, `ExternalPostedStartDate`, `ExternalPostedEndDate` |
 
 The Greenhouse board token can differ from the employer's public name. Rocket Money's token is `truebill`.
+
+For Workday, retain the posting's host, including its data-center number, and use the tenant from that host. The segment immediately before `/job/` is the site. Keep the site and job path as written and omit the locale prefix, query, and fragment.
 
 If the user asks for a scrape and the result holds only navigation or footer text, or a bot-check page such as "Security Checkpoint", rerun it with a longer wait (`--wait-for` 10000 to 15000 in Firecrawl) and without a main-content-only filter before you conclude the page is empty. ADP `myjobs.adp.com` pages needed about 12000 ms.
 

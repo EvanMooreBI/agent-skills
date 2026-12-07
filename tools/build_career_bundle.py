@@ -97,7 +97,9 @@ def collect(root):
     files = {}
 
     def add(source, target):
-        if target in files or PurePosixPath(target).suffix not in {".md", ".txt", ".json", ""}:
+        path = PurePosixPath(target)
+        script = path.suffix == ".py" and len(path.parts) == 4 and path.parts[2] == "scripts"
+        if target in files or (path.suffix not in {".md", ".txt", ".json", ""} and not script):
             raise ValueError(f"Duplicate or unsupported export: {target}")
         text = safe_source(root, source).read_text(encoding="utf-8")
         if target == "README.md":

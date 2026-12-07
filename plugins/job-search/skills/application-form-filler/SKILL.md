@@ -1,9 +1,9 @@
 ---
 name: application-form-filler
-description: Fill out job application form fields with context-aware, tailored answers drawn from the candidate's CV and the job description
+description: Fill out job application form fields with context-aware, tailored answers drawn from the candidate's CV and the job description, and audit a filled form against the candidate's structured application records before handoff
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Application Form Filler
@@ -35,6 +35,16 @@ Always read:
 3. **The specific question** — answer exactly what was asked, not what you wish was asked
 
 Use supplied or routed records, profiles, and job descriptions before asking for them. If the required context is still unavailable, ask only for the missing inputs. Never invent personal motivation or opinions; ask when material, or label proposed wording for the user to confirm.
+
+## Filling a Whole Form From Records
+
+When the workspace routes to structured application records, such as contact details, self-identification answers, employment history, references, and standing rules, enter every documented answer from them the same way on every run. The [field audit reference](references/field-audit.md) defines the records format, the field inventory, the statuses, and `scripts/field_audit.py`.
+
+- **Final-pass audit.** Before handoff, list every visible field on every step, required and optional, with its mapped record key. Run `validate` on the exported records, then `audit` on the inventory. Fix every `FILL`, `MISMATCH`, and `UNMAPPED-MATCH`, and run it again. A remaining `ASK` or `UNVERIFIED` means the application waits for the user with each field listed. When a review screen omits a field, check it on its original step or mark it `unverified`. Each handoff includes a **Field audit** section and states the submit date that a computed start date assumes.
+- **Decline versus blank.** A recorded decline means choosing the form's decline-to-answer option. Never leave an optional self-identification field blank when the records hold a decline. Blank means "no answer recorded", not "declined".
+- **One contact control per employer entry.** A "may we contact" permission is per employer. Each employer entry on the form has its own control, and each is set from that employer's record, never copied from another entry.
+- **Routine notices by meaning.** Match a routine privacy or data-handling notice by meaning against the records' notice rule, not by exact wording. Pause for the user when a notice also covers marketing, unrelated data sharing, AI screening, a background or credit check, an attestation, a signature, or account creation. A standalone consent or authorization always goes to the user, even when a screening answer says they are willing to proceed.
+- **Four write checks.** Write to the records only when the workspace gives you write access to them; otherwise report proposed updates and write nothing. When the user gives a new answer, record it as a reusable row. Confirm each change with the user before writing, log every changed cell, read the records back and validate them, and list each change under **Record updates made** in the final report. The reference has the details and the limits on what you may propose on your own.
 
 ## Question Types and How to Handle Each
 

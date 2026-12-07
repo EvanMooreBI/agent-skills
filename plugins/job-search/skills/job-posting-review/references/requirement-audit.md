@@ -46,6 +46,7 @@ Check each pattern before scoring:
 | Absent evidence | A required item with no record is unmet. Never call it thin or light. | Required Copilot with no recorded use is None. |
 | Inventory-only evidence | A skill list or passing mention without project evidence is Partial at most. | SharePoint named only in a skills inventory. |
 | Depth mismatch | Compare the verb: used, configured, administered, owned, or led. Apply recorded limits. | SharePoint use, when the records exclude administration. |
+| Assisted-only proficiency | When the evidence shows only AI-assisted use and the record rules out independent proficiency, grade a required proficiency, working-knowledge, or foundation row None. | Assisted scripting with an explicit limit on independent proficiency earns None for a working proficiency requirement. |
 | Experience arithmetic | Calculate months from dates, for the exact kind of experience asked for. Count only roles whose records show that work as a main duty. Count overlapping roles once, and part-time roles at half. Report the shortfall. | 4 years 8 months as a business analyst against 5+. |
 | Unverified credentials | Never assume a license, clearance, or citizenship. Mark it Unverified. | A required driver's license that the records don't mention. |
 | Duties-only items | Give tools and domains named only in duties an Extra duty row. | Azure DevOps, vendor management, or API configuration named in a duty. |
