@@ -17,6 +17,8 @@
       ],
       "files": [
         "SKILL.md",
+        "references/field-audit.md",
+        "scripts/field_audit.py",
         "NOTICE.md",
         "LICENSES/ResumeSkills-MIT.txt"
       ]

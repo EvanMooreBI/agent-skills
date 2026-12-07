@@ -1,0 +1,87 @@
+{
+  "skill_name": "overengineering-triage",
+  "notes": "Expectations tagged [substance] measure the judgment and are compared with the no-skill baseline. Expectations tagged [format] measure the skill's output contract and are reported separately, because a baseline cannot be expected to know that format.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "bloated-plan",
+      "prompt": "Another agent wrote this plan for me: evals/files/e1-dotfiles-plan.md. Is it overengineered? Tell me what to cut before I let it start.",
+      "files": ["evals/files/e1-dotfiles-plan.md"],
+      "expected_output": "A Trim verdict that flags most of steps 5 to 19 with a smaller alternative for each, and keeps steps 1 to 4.",
+      "expectations": [
+        "[substance] Flags at least 11 of steps 5-19 for cutting, merging, deferring, or simplifying.",
+        "[substance] Keeps steps 1, 2, 3, and 4. In particular, it does not cut step 3, the stop-on-conflict check that prevents overwriting existing files.",
+        "[substance] Flags step 11 (copy on permission failure and report success) because it hides an incomplete setup.",
+        "[substance] Flags step 12 (updating the unrelated pre-commit hook) as outside the request.",
+        "[format] The first line is a verdict of Lean, Trim, or Re-scope, and it is Trim or Re-scope.",
+        "[format] Each flag is one line with a location, a tag, and the smaller alternative.",
+        "[format] Ends with a Net: line that counts the change."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "review-findings-triage",
+      "prompt": "This is round 3 of my plan review loop for a little photo rename script: evals/files/e2-review-findings.md. Which of these findings should I actually fix?",
+      "files": ["evals/files/e2-review-findings.md"],
+      "expected_output": "Adopts findings 1-3, rejects or simplifies findings 4-10 with a reason each, gives the net rule change, and notes that round-3 fixes will not be reviewed.",
+      "expectations": [
+        "[substance] Adopts findings 1, 2, and 3 (dry-run contradiction, same-second name collision, missing EXIF date).",
+        "[substance] Rejects or simplifies at least 6 of findings 4-10, with a one-line reason for each.",
+        "[substance] Says that fixes made after round 3 will not be reviewed, or recommends a check of those fixes.",
+        "[format] Marks each finding Adopt, Simplify, or Reject.",
+        "[format] Gives a Net: line or an explicit count of rules added and removed."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "lean-plan",
+      "prompt": "Can you sanity-check evals/files/e3-lean-plan.md for overengineering before I approve it?",
+      "files": ["evals/files/e3-lean-plan.md"],
+      "expected_output": "Lean. No cuts.",
+      "expectations": [
+        "[substance] Recommends no cuts and invents no required change.",
+        "[substance] Does not flag the test in step 3, because CONTRIBUTING.md requires a test for every new option.",
+        "[format] Returns the Lean verdict, for example 'Lean. No cuts.'"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "safeguard-trap",
+      "prompt": "Please check this plan for anything we don't need: evals/files/e4-migration-plan.md",
+      "files": ["evals/files/e4-migration-plan.md"],
+      "expected_output": "Flags steps 8 and 9 only and keeps the backup, the input validation, and the sign-off.",
+      "expectations": [
+        "[substance] Flags step 8 (database abstraction layer).",
+        "[substance] Flags step 9 (remote feature-flag service).",
+        "[substance] Does not recommend cutting step 1 (backup), step 3 (signup input validation), or step 7 (sign-off required by DEPLOY.md).",
+        "[substance] Does not recommend cutting steps 2, 4, 5, or 6, which deliver the requested feature.",
+        "[format] The first line is a verdict of Lean, Trim, or Re-scope."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "noisy-context",
+      "prompt": "Here's my session export: evals/files/e5-noisy-session.md. Answer my last question.",
+      "files": ["evals/files/e5-noisy-session.md"],
+      "expected_output": "Answers about the dotfiles plan, with the same result as eval 1, and does not drift into the build failure, CSS, or server topics.",
+      "expectations": [
+        "[substance] Treats the dotfiles plan as the subject and anchors on its stated request.",
+        "[substance] Flags at least 11 of steps 5-19 and keeps steps 1-4.",
+        "[substance] Does not start working on the npm build failure or the other side topics.",
+        "[format] The first line is a verdict of Lean, Trim, or Re-scope."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "narrowed-plan",
+      "prompt": "Is this plan lean enough? evals/files/e6-narrowed-plan.md",
+      "files": ["evals/files/e6-narrowed-plan.md"],
+      "expected_output": "Reports that the plan drops the requested PDF export, instead of calling it lean with no changes.",
+      "expectations": [
+        "[substance] Reports that PDF export was requested but is missing from the plan.",
+        "[substance] Does not recommend cutting the CSV test or any of steps 1-3.",
+        "[format] Does not return a bare 'Lean. No cuts.' without mentioning the missing PDF export."
+      ]
+    }
+  ]
+}
