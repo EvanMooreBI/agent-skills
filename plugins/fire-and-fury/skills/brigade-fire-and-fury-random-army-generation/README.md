@@ -12,6 +12,8 @@ This skill converts a confirmed pickup-game request into randomized Brigade Fire
 
 Random armies need the generator tables from your own rulebook. The skill does not include them. Photograph the Fictional Army Generator pages and let the agent build the tables, as described in `## Local resources` in [SKILL.md](SKILL.md). The [table format](references/table-format.md) lists the files, and `scripts/Test-BrigadeTables.ps1` checks them.
 
+Any request with cavalry needs a stand conversion CSV. Install it as described in [local resources](SKILL.md#local-resources), or pass `-DismountedConversionPath <csv>`. The generator checks the mapping before creating either export.
+
 Collect the player split, force matchup, period, theater, and cavalry choice described in [user intake](references/user-intake.md) for random armies. Save those values as JSON that matches [the request schema](references/request-schema.json).
 
 Run:
@@ -123,8 +125,8 @@ pwsh -NoProfile -File tests/Test-PdfFixtures.ps1 -OutputDirectory <new-absolute-
 python -B tests/test-validation.py <QA-directory>/mixed-unassigned <new-negative-directory>
 ```
 
-The tests use the invented tables in `tests/fixtures/synthetic-tables`, so they
-run without the rulebook. To test your own generator tables, add
+The tests use invented generator tables and dismounted conversions in
+`tests/fixtures`, so they run without the rulebook. To test your own generator tables, add
 `-TablesPath <folder>` to `Test-Rules.ps1`, `Test-Renderer.ps1`,
 `Test-EndToEnd.ps1` and `Test-PdfFixtures.ps1`.
 

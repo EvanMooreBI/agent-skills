@@ -12,6 +12,7 @@ Agent skills for Claude Code, Codex, and Claude Cowork. Each skill is a folder w
 |---|---|
 | [claude-subagent-orchestration](plugins/agent-workflow/skills/claude-subagent-orchestration/SKILL.md) | Lets Claude Code hand well-defined tasks to Codex, so less of the Claude plan is spent. Codex is billed to your ChatGPT plan unless you lock your computer to API billing; see [Billing for Codex](plugins/agent-workflow/skills/claude-subagent-orchestration/references/billing.md). Codex runs read-only by default and writes only in an isolated git worktree. Claude reads every diff, and a fresh Codex review runs before merge. Falls back to Claude subagents when Codex is unavailable. Tested only on Windows 11; see [What was tested](plugins/agent-workflow/skills/claude-subagent-orchestration/references/billing.md#what-was-tested). |
 | [codex-plan-files](plugins/agent-workflow/skills/codex-plan-files/SKILL.md) | Keeps each Codex plan in its own Markdown file with a status, thread ID, and progress log. A Python helper creates, updates, and finds plans and rebuilds an index. Includes unit tests. |
+| [overengineering-triage](plugins/agent-workflow/skills/overengineering-triage/SKILL.md) | Checks agent-written plans, specs, task lists, and batches of review findings for complexity the goal does not need. It says what to cut, merge, defer, or keep, keeps safeguards, reports requested work a plan dropped, and marks each review finding Adopt, Simplify, or Reject. Notes known patterns for Claude and GPT-6 models. Includes evals. |
 
 ### wargame-design plugin
 
@@ -94,8 +95,9 @@ Put your own copies in `~/.agent-skills/local/<skill-name>/<resource-id>/`, or s
 
 | Skill | Needs |
 |---|---|
-| claude-subagent-orchestration | Claude Code, Python 3, a git repository, and the Codex CLI signed in to a ChatGPT plan, or to an OpenAI API key after you lock the computer to API billing |
+| claude-subagent-orchestration | Claude Code, Python 3, a git repository, the Codex CLI signed in to a ChatGPT plan, or to an OpenAI API key after you lock the computer to API billing, and the overengineering-triage skill |
 | codex-plan-files | Codex and Python 3.9 or later |
+| overengineering-triage | No extra tools |
 | Career Workbench | All 23 sibling skills; host web/document capabilities as needed; authenticated Drive access only for selected cloud storage. No custom agent or consumer Python requirement. |
 | wargame-scenario-designer | No extra tools |
 | wargame-scenario-map-making | Python 3.9 or later for the validator, and an image or SVG tool for rendering |

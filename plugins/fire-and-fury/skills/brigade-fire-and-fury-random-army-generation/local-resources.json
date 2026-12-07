@@ -5,7 +5,7 @@
       "id": "generator-tables",
       "purpose": "The d10 tables from the rulebook's Fictional Army Generator for Pick-up Games: force matchups, period and theater, brigades and batteries per division, exceptional leaders, brigade strength, experience, morale bands, and weapons. Random armies roll on these tables.",
       "required": true,
-      "whenMissing": "Random-army generation stops and names the folders it checked. Fixed-roster labels still work, because they need only the bundled effectiveness table.",
+      "whenMissing": "Random-army generation stops and names the folders it checked. Fixed rosters use the bundled effectiveness table and need a separate dismounted conversion when they contain cavalry.",
       "howToObtain": "Photograph or scan the Fictional Army Generator pages in your own copy of Brigade Fire and Fury 2nd Edition. The agent reads the photos and fills the templates in assets/table-templates, then checks them with scripts/Test-BrigadeTables.ps1.",
       "expectedFiles": [
         "01_force_balance_matchups.csv",
@@ -20,6 +20,15 @@
         "08_weapon_type.csv"
       ],
       "license": "Publisher copyright. Not redistributable."
+    },
+    {
+      "id": "dismounted-conversion",
+      "purpose": "Maps mounted cavalry stand counts to dismounted stand counts for the effectiveness lookup.",
+      "required": false,
+      "whenMissing": "A request with cavalry stops before export. Requests without cavalry can run without this file.",
+      "howToObtain": "Use a verified conversion table from your rules source. Save cavalry_stands and dismounted_stands as the two CSV columns.",
+      "expectedFiles": ["dismounted-cavalry-stands.csv"],
+      "license": "User-supplied reference for local use."
     }
   ]
 }

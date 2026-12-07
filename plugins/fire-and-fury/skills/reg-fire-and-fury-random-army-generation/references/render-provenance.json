@@ -13,8 +13,8 @@
     "source-workbooks/Fire and Fury Label Generator.xlsx": "72584a2e709749681fda0ad555d3572a424307cdf89b6e6958f31dbe56c79ee7"
   },
   "brigadeTechnicalReference": {
-    "scripts/render-labels.js": "e82a3082db69ef2c876889c379a6523f43f345a09aaa3d57ff390af81ab21360",
-    "scripts/Generate-BrigadeFireAndFuryLabels.ps1": "10528c9df08b1f902a7d12482c19ce299a0fd5c7362b8fd602a78ca39fc50ee1",
+    "scripts/render-labels.js": "3f590282ee16e955261ae2b76a84dbd95d04529f34d197a9b0e5be957f36c7bd",
+    "scripts/Generate-BrigadeFireAndFuryLabels.ps1": "b55934971ea8ed18992df613f740b0255be25ba16d2bda2f834d312bae4b742b",
     "scripts/validate_pdf.py": "69d34dcf0210525321bd5238b237ba9840977870b8e79afe25d8680b95606f13",
     "scripts/formation-layout.js": "4e49fcff247aad71b4f64e723e39ef060844641e23031525dbbd828db5a26466"
   },

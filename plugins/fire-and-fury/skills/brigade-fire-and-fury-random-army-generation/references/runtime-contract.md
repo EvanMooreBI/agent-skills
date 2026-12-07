@@ -7,7 +7,8 @@ related:
 # Runtime contract
 
 The public entry point accepts a request JSON path, an optional existing
-output directory, and an optional generator tables folder. It has no seed,
+output directory, an optional generator tables folder, and an optional
+`-DismountedConversionPath` CSV. It has no seed,
 deterministic-roll, overwrite, or skip-validation switch. Random runs read the
 generator tables from `-TablesPath`, then from the local resource folders, and
 check them before the first roll. Fixed runs need only the bundled
@@ -53,6 +54,13 @@ Every cavalry unit has one matching dismounted label directly below it with a
 vertical connector. A paired row is indivisible across page breaks. Mixed rows
 retain empty lower slots. Unassigned units branch to their owning Corps beneath
 a repeated Unassigned units subheader. Separate flat sections are not produced.
+
+The renderer uses stable formation IDs for joins and displays generated
+commander surnames. Each dismounted label starts with `(Dismounted)` and uses the
+unit's converted stands and morale for its rating. The random log records both
+counts, effectiveness values, and the CSV source. A fixed cavalry entry carries
+the mounted values and a `dismounted` record with `stands`, `effectiveness`, and
+`source`. Any missing or invalid mapping prevents export.
 
 Publishing is all-or-nothing. Both targets are checked before rendering.
 Both temporary files must pass validation before the first move. If supplement
