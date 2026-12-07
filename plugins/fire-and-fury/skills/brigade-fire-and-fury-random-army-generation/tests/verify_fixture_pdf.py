@@ -39,7 +39,12 @@ def expected(data):
         ratings=f"{EXPERIENCE[row['Experience']]} {effectiveness[int(row['Stands'])][row['Morale']]} {WEAPONS[row['Weapon']]}"
         prefix=[f'({parent})']
         put(identity,'brigade',prefix+[name,ratings],side,root,group)
-        if value(row['Type']).lower()=='cavalry':put(identity+':dismounted','brigade',prefix+['Dismounted '+name,ratings],side,root,group,identity)
+        if value(row['Type']).lower() == 'cavalry':
+            stats = row['dismounted']
+            converted_effectiveness = effectiveness[stats['stands']][row['Morale']]
+            require(stats['effectiveness'] == converted_effectiveness, f'{identity}: incorrect converted effectiveness')
+            alternate_ratings = f"{EXPERIENCE[row['Experience']]} {converted_effectiveness} {WEAPONS[row['Weapon']]}"
+            put(identity + ':dismounted', 'brigade', ['(Dismounted)', name, alternate_ratings], side, root, group, identity)
         return identity
     for side in ['USA','CSA']:
         roots=[]; header=None
@@ -62,6 +67,8 @@ def expected(data):
             uid=rid+':unassigned';ids=[]
             for index,row in enumerate(r for r in data.get('unassignedBrigades',[]) if belongs(r)):
                 converted={'Brigade Name':row['name'],'Type':row['type'],'Stands':row['stands'],'Experience':row['experience'],'Morale':row['morale'],'Weapon':row['weapon'],'Exceptional Leader':row['exceptionalLeader']}
+                if 'dismounted' in row:
+                    converted['dismounted'] = row['dismounted']
                 ids.append(brigade(converted,commander,f'{rid}:unassigned:{index}',side,rid,uid))
             for index,row in enumerate(r for r in data.get('standaloneArtillery',[]) if belongs(r)):
                 identity=f'{rid}:standalone:{index}'

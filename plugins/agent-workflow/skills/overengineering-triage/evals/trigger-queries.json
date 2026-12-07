@@ -1,0 +1,18 @@
+[
+  {"query": "Codex came back with 14 findings on my migration plan in round 2. Before I fix them, can you tell me which ones actually matter and which are just hardening?", "should_trigger": true},
+  {"query": "is this plan overengineered? it's a one-off script just for me, plan is in docs/plan.md", "should_trigger": true},
+  {"query": "the subagent's design doc for the cache layer feels gold-plated. check it against what I actually asked for", "should_trigger": true},
+  {"query": "Here's the spec Claude wrote for adding a dark mode toggle. It has 9 tasks and a new settings service. Trim anything we don't need.", "should_trigger": true},
+  {"query": "our review loop round 3 added a bunch of new rules to the plan. did we just scope creep ourselves?", "should_trigger": true},
+  {"query": "look over tasks.md and flag anything that isn't needed for the goal. small internal tool, 3 users", "should_trigger": true},
+  {"query": "Sol's review of the plan suggests adding retry logic, a config file, and a plugin interface. which of those should I adopt?", "should_trigger": true},
+  {"query": "can you check this implementation plan for YAGNI stuff before I approve it", "should_trigger": true},
+  {"query": "simplify this function, it's got way too many nested ifs: src/billing/proration.py", "should_trigger": false},
+  {"query": "review this diff for bugs before I merge it", "should_trigger": false},
+  {"query": "Should these two services talk through a message queue or direct HTTP calls? write up an ADR", "should_trigger": false},
+  {"query": "check my deployment plan for missing steps, did I forget anything before we go live?", "should_trigger": false},
+  {"query": "write an implementation plan for adding OAuth login to the admin app", "should_trigger": false},
+  {"query": "refactor utils.py to remove the duplicated date parsing code", "should_trigger": false},
+  {"query": "run the tests and confirm the export feature works before we call it done", "should_trigger": false},
+  {"query": "this PR is too big, help me split it into smaller commits", "should_trigger": false}
+]

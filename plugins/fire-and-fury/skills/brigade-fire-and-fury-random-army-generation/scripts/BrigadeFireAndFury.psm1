@@ -37,6 +37,51 @@ function Import-BffTable {
     @(Import-Csv -LiteralPath $path)
 }
 
+function Import-BffDismountedConversion {
+    param([string]$Path)
+    $relative = "$script:BffSkillName/dismounted-conversion/dismounted-cavalry-stands.csv"
+    $candidates = if ($Path) {
+        [System.IO.Path]::GetFullPath($Path)
+    } else {
+        if ($env:AGENT_SKILLS_LOCAL) { Join-Path $env:AGENT_SKILLS_LOCAL $relative }
+        Join-Path ([Environment]::GetFolderPath('UserProfile')) ".agent-skills/local/$relative"
+    }
+    $source = $candidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+    if (-not $source) {
+        throw "Cavalry labels require a conversion CSV. Checked $($candidates -join ', '). Supply -DismountedConversionPath or install the local resource."
+    }
+    $source = (Resolve-Path -LiteralPath $source).Path
+
+    $counts = @{}
+    $parser = [Microsoft.VisualBasic.FileIO.TextFieldParser]::new($source)
+    try {
+        $parser.SetDelimiters(',')
+        $header = $parser.ReadFields()
+        if (-not $header -or $header.Length -ne 2 -or ($header -join ',') -cne 'cavalry_stands,dismounted_stands') {
+            throw "Expected cavalry_stands,dismounted_stands columns in $source."
+        }
+        while (-not $parser.EndOfData) {
+            $line = $parser.LineNumber
+            $fields = $parser.ReadFields()
+            $mounted = $converted = 0
+            if (-not $fields -or $fields.Length -ne 2 -or
+                -not [int]::TryParse($fields[0], [ref]$mounted) -or
+                -not [int]::TryParse($fields[1], [ref]$converted) -or
+                $mounted -lt 2 -or $mounted -gt 25 -or $converted -lt 2 -or $converted -gt $mounted) {
+                throw "Invalid conversion at line $line in $source. Use two whole stand counts from 2 to 25, with dismounted stands at or below mounted stands."
+            }
+            if ($counts.ContainsKey($mounted)) {
+                throw "Duplicate mounted stand count $mounted at line $line in $source."
+            }
+            $counts.Add($mounted, $converted)
+        }
+    } finally {
+        $parser.Dispose()
+    }
+    if (-not $counts.Count) { throw "No dismounted conversions found in $source." }
+    [pscustomobject]@{ Counts = $counts; Source = $source }
+}
+
 function New-BffRollProvider {
     param([int[]]$Values, [switch]$TestMode)
     if ($Values -and -not $TestMode) { throw 'Deterministic rolls require TestMode.' }
@@ -176,12 +221,6 @@ function Get-BffCommandStructure {
     $map[$MatchupId]
 }
 
-function Get-BffOrdinal {
-    param([int]$Number)
-    if (($Number % 100) -in 11,12,13) { return "${Number}th" }
-    switch ($Number % 10) { 1 { "${Number}st" } 2 { "${Number}nd" } 3 { "${Number}rd" } default { "${Number}th" } }
-}
-
 function Get-BffSurname {
     param([string]$Name)
     $value = $Name.Trim() -replace '^(?i:(Maj\.?|Brig\.?|Lt\.?)\s+Gen\.?|Gen\.?)\s+', ''
@@ -228,6 +267,19 @@ function Get-BffFixedEffectiveness {
     $row = @(Import-BffTable '07_brigade_effectiveness_table.csv' $SkillRoot | Where-Object { [int]$_.starting_stands -eq $Stands })
     if ($row.Count -ne 1 -or $Morale -notin 'Spirited','Reliable','Unreliable','Dispirited') { throw "No effectiveness value exists for $Stands $Morale." }
     $row[0].$Morale
+}
+
+function Get-BffDismountedStats {
+    param([object]$Conversion, [int]$Stands, [string]$Morale, [string]$SkillRoot, [string]$Unit)
+    if (-not $Conversion.Counts.ContainsKey($Stands)) {
+        throw "$Unit has $Stands mounted stands. Add a source-backed conversion to $($Conversion.Source) before exporting."
+    }
+    $converted = $Conversion.Counts[$Stands]
+    [ordered]@{
+        stands = $converted
+        effectiveness = Get-BffFixedEffectiveness $converted $Morale $SkillRoot
+        source = $Conversion.Source
+    }
 }
 
 function Get-BffFixedExceptionalLeader {
@@ -293,8 +345,13 @@ function Assert-BffFixedRoster {
 
 function New-BffFixedRoster {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][object]$Request, [string]$SkillRoot = (Get-BffSkillRoot))
+    param([Parameter(Mandatory)][object]$Request, [string]$SkillRoot = (Get-BffSkillRoot), [string]$DismountedConversionPath)
     Assert-BffFixedRoster $Request $SkillRoot
+    $assigned = @($Request.brigades)
+    $unassigned = @(Get-BffUnassignedBrigades $Request)
+    $conversion = if (@(($assigned + $unassigned) | Where-Object type -eq 'Cavalry').Count) {
+        Import-BffDismountedConversion $DismountedConversionPath
+    }
     $corps = [System.Collections.ArrayList]::new(); $divisions = [System.Collections.ArrayList]::new(); $brigades = [System.Collections.ArrayList]::new(); $artillery = [System.Collections.ArrayList]::new(); $standalone = [System.Collections.ArrayList]::new()
     $normalizedCorps = [System.Collections.ArrayList]::new(); $normalizedDivisions = [System.Collections.ArrayList]::new(); $normalizedBrigades = [System.Collections.ArrayList]::new(); $normalizedArtillery = [System.Collections.ArrayList]::new(); $normalizedStandalone = [System.Collections.ArrayList]::new()
     foreach ($entry in @($Request.corps)) {
@@ -309,11 +366,18 @@ function New-BffFixedRoster {
         [void]$divisions.Add([ordered]@{ 'Corps Name' = $entry.corpsId; 'Division Name' = $entry.id; Commander = $commander; 'Exceptional Leader' = if ($exceptional) { 'Yes' } else { 'No' }; Side = $entry.side; Notes = '' })
         [void]$normalizedDivisions.Add([ordered]@{ id = $entry.id; corpsId = $entry.corpsId; side = $entry.side; name = $displayName; commander = $commander; exceptionalLeader = $exceptional })
     }
-    foreach ($entry in @($Request.brigades)) {
+    foreach ($entry in $assigned) {
         $experience = Get-BffFixedExperience $entry.experience; $weapon = Get-BffFixedWeapon $entry.weapon; $name = Get-BffSurname $entry.name
         $exceptional = Get-BffFixedExceptionalLeader $entry
-        [void]$brigades.Add([ordered]@{ 'Division Name' = $entry.divisionId; 'Brigade Name' = $name; Type = $entry.type; Stands = [int]$entry.stands; Experience = $experience; Morale = $entry.morale; Weapon = $weapon; 'Exceptional Leader' = if ($exceptional) { 'Yes' } else { 'No' }; Notes = '' })
-        [void]$normalizedBrigades.Add([ordered]@{ divisionId = $entry.divisionId; name = $name; type = $entry.type; stands = [int]$entry.stands; experience = $entry.experience; morale = $entry.morale; effectiveness = $entry.effectiveness; weapon = $entry.weapon; exceptionalLeader = $exceptional })
+        $render = [ordered]@{ 'Division Name' = $entry.divisionId; 'Brigade Name' = $name; Type = $entry.type; Stands = [int]$entry.stands; Experience = $experience; Morale = $entry.morale; Weapon = $weapon; 'Exceptional Leader' = if ($exceptional) { 'Yes' } else { 'No' }; Notes = '' }
+        $normalized = [ordered]@{ divisionId = $entry.divisionId; name = $name; type = $entry.type; stands = [int]$entry.stands; experience = $entry.experience; morale = $entry.morale; effectiveness = $entry.effectiveness; weapon = $entry.weapon; exceptionalLeader = $exceptional }
+        if ($entry.type -eq 'Cavalry') {
+            $dismounted = Get-BffDismountedStats $conversion $entry.stands $entry.morale $SkillRoot "$($entry.divisionId) $name"
+            $render['dismounted'] = $dismounted
+            $normalized['dismounted'] = $dismounted
+        }
+        [void]$brigades.Add($render)
+        [void]$normalizedBrigades.Add($normalized)
     }
     foreach ($entry in @($Request.artillery)) {
         $experience = Get-BffFixedExperience $entry.experience; $weapon = Get-BffFixedWeapon $entry.weapon -Artillery
@@ -332,10 +396,17 @@ function New-BffFixedRoster {
     }
     if ($Request.PSObject.Properties['unassignedBrigades']) {
         $renderUnassigned = @(); $normalizedUnassigned = @()
-        foreach ($entry in @(Get-BffUnassignedBrigades $Request)) {
+        foreach ($entry in $unassigned) {
             $name = Get-BffSurname $entry.name; $exceptional = Get-BffFixedExceptionalLeader $entry
-            $normalizedUnassigned += [ordered]@{side=$entry.side;corpsId=$entry.corpsId;name=$name;type=$entry.type;stands=[int]$entry.stands;experience=$entry.experience;morale=$entry.morale;effectiveness=$entry.effectiveness;weapon=$entry.weapon;exceptionalLeader=$exceptional}
-            $renderUnassigned += [ordered]@{side=$entry.side;corpsId=$entry.corpsId;name=$name;type=$entry.type;stands=[int]$entry.stands;experience=(Get-BffFixedExperience $entry.experience);morale=$entry.morale;effectiveness=$entry.effectiveness;weapon=(Get-BffFixedWeapon $entry.weapon);exceptionalLeader=$exceptional}
+            $normalized = [ordered]@{side=$entry.side;corpsId=$entry.corpsId;name=$name;type=$entry.type;stands=[int]$entry.stands;experience=$entry.experience;morale=$entry.morale;effectiveness=$entry.effectiveness;weapon=$entry.weapon;exceptionalLeader=$exceptional}
+            if ($entry.type -eq 'Cavalry') {
+                $normalized['dismounted'] = Get-BffDismountedStats $conversion $entry.stands $entry.morale $SkillRoot "$($entry.corpsId) $name"
+            }
+            $render = [ordered]@{} + $normalized
+            $render.experience = Get-BffFixedExperience $entry.experience
+            $render.weapon = Get-BffFixedWeapon $entry.weapon
+            $normalizedUnassigned += $normalized
+            $renderUnassigned += $render
         }
         $result.RenderData['unassignedBrigades'] = @($renderUnassigned)
         $result.NormalizedRoster['unassignedBrigades'] = @($normalizedUnassigned)
@@ -343,30 +414,11 @@ function New-BffFixedRoster {
     $result
 }
 
-function Get-BffPossessive {
-    param([string]$Name)
-    $surname = Get-BffSurname $Name
-    if ($surname.EndsWith('s')) { return "$surname'" }
-    "$surname's"
-}
-
-function Get-BffUniquePossessiveName {
-    param([string]$FullName,[string]$Suffix,[hashtable]$Used)
-    $base = "$(Get-BffPossessive $FullName) $Suffix"
-    $key = $base.ToLowerInvariant()
-    if (-not $Used.ContainsKey($key)) { $Used[$key]=$true; return [pscustomobject]@{Name=$base;Collision=$false} }
-    $possessive = if ($FullName.EndsWith('s')) { "$FullName'" } else { "$FullName's" }
-    $candidate = "$possessive $Suffix"; $number=2
-    while ($Used.ContainsKey($candidate.ToLowerInvariant())) { $candidate="$possessive $Suffix $number";$number++ }
-    $Used[$candidate.ToLowerInvariant()]=$true
-    [pscustomobject]@{Name=$candidate;Collision=$true}
-}
-
 function Select-BffCommander {
     param(
         [object[]]$Rows, [string]$Side, [string]$Level, [string]$Period,
         [string]$Theater, [hashtable]$Used,
-        [System.Collections.ArrayList]$Log, [string]$FormationId
+        [System.Collections.ArrayList]$Log, [string]$FormationId, [switch]$PreferCavalry
     )
     # Period is the historical-name selection key.  A user-supplied year remains
     # scenario context because this source set contains dated battle snapshots,
@@ -377,12 +429,20 @@ function Select-BffCommander {
         -not $Used.ContainsKey($_.FullName.ToLowerInvariant())
     })
     $exact = @($eligible | Where-Object { $_.Theatre -eq $Theater })
-    $pool = if ($exact.Count) { $exact } else { $eligible }
+    $pool = @(if ($exact.Count) { $exact } else { $eligible })
     if (-not $pool.Count) { throw "Historical commander pool exhausted for $Side $Level, $Period, $Theater." }
+    $fallbackParts = [System.Collections.Generic.List[string]]::new()
+    if (-not $exact.Count) { $fallbackParts.Add('Cross-theater historical fallback') }
+    if ($PreferCavalry) {
+        $specialists = @($pool | Where-Object { $_.Formation -match '\bCavalry\b' })
+        if ($specialists.Count) {
+            $pool = $specialists
+        } else {
+            $fallbackParts.Add('General brigade commander fallback')
+        }
+    }
     $row = $pool[(Get-BffSecureIndex $pool.Count)]
     $Used[$row.FullName.ToLowerInvariant()] = $true
-    $fallbackParts=[System.Collections.Generic.List[string]]::new()
-    if(-not $exact.Count){[void]$fallbackParts.Add('Cross-theater historical fallback')}
     $fallback=$fallbackParts -join '; '
     $sourceNote="$($row.SourceTitle); $($row.SourceUrl)"
     if($row.ApproximationNote){$sourceNote += "; $($row.ApproximationNote)"}
@@ -409,7 +469,7 @@ function New-BffDivisionObject {
 
 function New-BffBrigadeObject {
     param([string]$Id, [string]$Side, [string]$CorpsId, [string]$DivisionId, [string]$Type)
-    [pscustomobject]@{ Id=$Id; Side=$Side; CorpsId=$CorpsId; DivisionId=$DivisionId; Type=$Type; Name=''; Commander=''; Exceptional=$false; Stands=0; Experience=''; Morale=''; Effectiveness=''; WeaponCode=''; Weapon='' }
+    [pscustomobject]@{ Id=$Id; Side=$Side; CorpsId=$CorpsId; DivisionId=$DivisionId; Type=$Type; Name=''; Commander=''; Exceptional=$false; Stands=0; Experience=''; Morale=''; Effectiveness=''; Dismounted=$null; WeaponCode=''; Weapon='' }
 }
 
 function New-BffBatteryObject {
@@ -451,7 +511,8 @@ function New-BffArmy {
         [Parameter(Mandatory)][object]$Request,
         [string]$SkillRoot = (Get-BffSkillRoot),
         [switch]$TestMode,
-        [int[]]$TestRollSequence
+        [int[]]$TestRollSequence,
+        [string]$DismountedConversionPath
     )
     Assert-BffRequest $Request $SkillRoot
     $roll = New-BffRollProvider $TestRollSequence -TestMode:$TestMode
@@ -555,7 +616,7 @@ function New-BffArmy {
                     [void]$division.Brigades.Add((New-BffBrigadeObject "$divisionId-B$b" $side $corpsId $divisionId 'Cavalry'))
                 }
                 $horseBattery = New-BffBatteryObject "$divisionId-A1" $side $corpsId $divisionId $true
-                $horseBattery.Name = 'Horse Battery'
+                $horseBattery.Name = 'Horse Art.'
                 [void]$division.Batteries.Add($horseBattery)
                 [void]$c.Divisions.Add($division); [void]$corps.Add($c)
                 Add-BffLog $log 'Structure' '1' $side $corpsId '' '' '' '' 'Display-only Independent Cavalry corps; real two-brigade cavalry division and one horse battery' '' 'Rulebook generator steps' 'No corps commander and no corps leader roll.'
@@ -564,49 +625,35 @@ function New-BffArmy {
     }
 
     $usedNames = @{ USA=@{}; CSA=@{} }
-    $usedFormationNames = @{}
     foreach ($side in 'USA','CSA') {
         $sideCorps = @($corps | Where-Object Side -eq $side)
-        $realCorpsIndex = 0; $sideDivisionIndex = 0
         foreach ($c in $sideCorps) {
             if (-not $c.DisplayOnly) {
-                $realCorpsIndex++
-                $c.Name = "$side $(Get-BffOrdinal $realCorpsIndex) Corps"
                 $person = Select-BffCommander $commanderRows $side 'Corps' $period $theater $usedNames[$side] $log $c.Id
                 $c.Commander = $person.FullName
+                $c.Name = Get-BffSurname $c.Commander
             }
             foreach ($d in $c.Divisions) {
                 if (-not $d.DisplayOnly) {
-                    $sideDivisionIndex++
                     $person = Select-BffCommander $commanderRows $side 'Division' $period $theater $usedNames[$side] $log $d.Id
                     $d.Commander = $person.FullName
-                    if ($d.Type -eq 'Cavalry') { $d.Name = "$side $(Get-BffOrdinal $sideDivisionIndex) Cavalry Division" }
-                    elseif ($side -eq 'USA') { $d.Name = "$side $(Get-BffOrdinal $sideDivisionIndex) Division" }
-                    else {
-                        $unique = Get-BffUniquePossessiveName $person.FullName 'Division' $usedFormationNames
-                        $d.Name = $unique.Name
-                        if($unique.Collision){Add-BffLog $log 'NamingRule' '4' $side $d.Id '' '' '' '' $d.Name 'Disambiguated Confederate possessive collision' 'commander-command-history.csv'}
-                    }
+                    $d.Name = Get-BffSurname $d.Commander
                 } elseif (-not $d.Name) {
                     $d.Name = "$($c.Name) Corps Cavalry"
-                }
-                $brigadeIndex = 0
-                foreach ($b in $d.Brigades) {
-                    $brigadeIndex++
-                    $person = Select-BffCommander $commanderRows $side 'Brigade' $period $theater $usedNames[$side] $log $b.Id
-                    $b.Commander = $person.FullName
-                    if($side -eq 'USA'){$b.Name="$(Get-BffOrdinal $brigadeIndex) Brigade"}
-                    else{
-                        $unique=Get-BffUniquePossessiveName $person.FullName 'Brigade' $usedFormationNames
-                        $b.Name=$unique.Name
-                        if($unique.Collision){Add-BffLog $log 'NamingRule' '4' $side $d.Id $b.Id '' '' '' $b.Name 'Disambiguated Confederate possessive collision' 'commander-command-history.csv'}
-                    }
                 }
                 $batteryIndex = 0
                 foreach ($a in $d.Batteries) {
                     $batteryIndex++
-                    if (-not $a.Name) { $a.Name = "Battery $batteryIndex" }
+                    if (-not $a.Name) { $a.Name = "B$batteryIndex" }
                 }
+            }
+        }
+        $sideBrigades = @($sideCorps | ForEach-Object { $_.Divisions } | ForEach-Object { $_.Brigades })
+        foreach ($type in 'Cavalry','Infantry') {
+            foreach ($b in ($sideBrigades | Where-Object Type -eq $type)) {
+                $person = Select-BffCommander $commanderRows $side 'Brigade' $period $theater $usedNames[$side] $log $b.Id -PreferCavalry:($type -eq 'Cavalry')
+                $b.Commander = $person.FullName
+                $b.Name = Get-BffSurname $b.Commander
             }
         }
     }
@@ -664,6 +711,15 @@ function New-BffArmy {
         $b.Effectiveness=[string]$effect[0].$($b.Morale)
         Add-BffLog $log 'Roll' '7' $b.Side $b.DivisionId $b.Id $r ($parts -join '; ') $adjusted "$($b.Morale); $($b.Effectiveness)" $sub '07_morale_rating_ranges.csv; 07_brigade_effectiveness_table.csv'
     }
+    $cavalry = @($allBrigades | Where-Object Type -eq 'Cavalry')
+    if ($cavalry.Count) {
+        $conversion = Import-BffDismountedConversion $DismountedConversionPath
+        foreach ($b in $cavalry) {
+            $b.Dismounted = Get-BffDismountedStats $conversion $b.Stands $b.Morale $SkillRoot $b.Id
+            $ratings = "Mounted $($b.Stands) stands ($($b.Effectiveness)), dismounted $($b.Dismounted.stands) stands ($($b.Dismounted.effectiveness))"
+            Add-BffLog -Log $log -RecordType 'DismountedConversion' -Step '7' -Side $b.Side -FormationId $b.DivisionId -UnitId $b.Id -Result $ratings -SourceTable $b.Dismounted.source
+        }
+    }
     $sideBatteryCounts=@{USA=@($allBatteries|Where-Object Side -eq 'USA').Count;CSA=@($allBatteries|Where-Object Side -eq 'CSA').Count}
     $hrUsed=@{USA=0;CSA=0}; $rpUsed=@{}
     foreach($unit in @($allBrigades)+@($allBatteries)){
@@ -688,11 +744,15 @@ function New-BffArmy {
 
     $renderCorps=[System.Collections.ArrayList]::new();$renderDivisions=[System.Collections.ArrayList]::new();$renderBrigades=[System.Collections.ArrayList]::new();$renderArtillery=[System.Collections.ArrayList]::new()
     foreach($c in $corps){
-        [void]$renderCorps.Add([ordered]@{Side=$c.Side;'Corps Name'=$c.Name;'Corps Commander'=$c.Commander;'Exceptional Leader'=if($c.Exceptional){'Yes'}else{'No'};Theatre=$theater;Period=$period;'User Notes'=if($c.DisplayOnly){'Display-only container'}else{''}})
+        [void]$renderCorps.Add([ordered]@{Side=$c.Side;'Corps Name'=$c.Id;'Corps Commander'=if($c.DisplayOnly){$c.Commander}else{$c.Name};'Exceptional Leader'=if($c.Exceptional){'Yes'}else{'No'};Theatre=$theater;Period=$period;'User Notes'=if($c.DisplayOnly){'Display-only container'}else{''}})
         foreach($d in $c.Divisions){
-            [void]$renderDivisions.Add([ordered]@{'Corps Name'=$c.Name;'Division Name'=$d.Name;Commander=$d.Commander;'Exceptional Leader'=if($d.Exceptional){'Yes'}else{'No'};Side=$d.Side;Notes=if($d.DisplayOnly){'Display-only container'}else{''}})
-            foreach($b in $d.Brigades){[void]$renderBrigades.Add([ordered]@{'Division Name'=$d.Name;'Brigade Name'=$b.Name;Type=$b.Type;Stands=$b.Stands;Experience=$b.Experience;Morale=$b.Morale;Weapon=$b.Weapon;'Exceptional Leader'=if($b.Exceptional){'Yes'}else{'No'};Notes=''})}
-            foreach($a in $d.Batteries){[void]$renderArtillery.Add([ordered]@{'Division Name'=$d.Name;'Battery Name'=$a.Name;Experience=$a.Experience;Weapon=$a.Weapon;Notes=if($a.Horse){'Horse battery'}else{''}})}
+            [void]$renderDivisions.Add([ordered]@{'Corps Name'=$c.Id;'Division Name'=$d.Id;Commander=if($d.DisplayOnly){$d.Commander}else{$d.Name};'Exceptional Leader'=if($d.Exceptional){'Yes'}else{'No'};Side=$d.Side;Notes=if($d.DisplayOnly){'Display-only container'}else{''}})
+            foreach ($b in $d.Brigades) {
+                $render = [ordered]@{'Division Name'=$d.Id;'Brigade Name'=$b.Name;Type=$b.Type;Stands=$b.Stands;Experience=$b.Experience;Morale=$b.Morale;Weapon=$b.Weapon;'Exceptional Leader'=if($b.Exceptional){'Yes'}else{'No'};Notes=''}
+                if ($b.Dismounted) { $render['dismounted'] = $b.Dismounted }
+                [void]$renderBrigades.Add($render)
+            }
+            foreach($a in $d.Batteries){[void]$renderArtillery.Add([ordered]@{'Division Name'=$d.Id;'Battery Name'=$a.Name;Experience=$a.Experience;Weapon=$a.Weapon;Notes=if($a.Horse){'Horse battery'}else{''}})}
         }
     }
     [pscustomobject]@{
