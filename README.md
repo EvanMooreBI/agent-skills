@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/EvanMooreBI/agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/EvanMooreBI/agent-skills/actions/workflows/ci.yml)
 
-Agent skills for Claude Code, Codex, and Claude Cowork. Each skill is a folder with a `SKILL.md` that tells the agent when to use it and what to do, plus any scripts, tests, and reference files it needs. The skills follow the [Agent Skills specification](https://agentskills.io/specification).
+Agent skills for Claude Code and Codex. Each skill is a folder with a `SKILL.md` that tells the agent when to use it and what to do, plus any scripts, tests, and reference files it needs. The skills follow the [Agent Skills specification](https://agentskills.io/specification).
 
 ## Skills
 
@@ -32,7 +32,7 @@ Agent skills for Claude Code, Codex, and Claude Cowork. Each skill is a folder w
 
 [Career Workbench](plugins/job-search/README.md) contains 23 connected career skills: guided background discovery, skills and evidence records, resumes, job reviews, application/outreach drafts, interview practice, and offer/negotiation preparation. It supports qualitative evidence, existing records and AI-guided setup. Start with its [setup prompt](plugins/job-search/START-HERE.md).
 
-Download the committed [complete repository-install bundle](bundles/career-workbench.zip). Install **all 23 sibling skill folders** together; individual folders may have dependencies. The archive is regenerated from the same release sources and CI rejects stale contents. It is not a single-skill web upload.
+You can also download the [complete repository-install bundle](bundles/career-workbench.zip). Install **all 23 sibling skill folders** together, because individual folders depend on each other. The bundle is not a single-skill upload.
 
 ## Install
 
@@ -63,18 +63,11 @@ Each skill checks its own requirements the first time it runs. When something is
 
 ### Claude Cowork and claude.ai
 
-Build upload ZIPs with `./scripts/Build-SkillZips.ps1 -Target portable`, then upload
-them under Skills in Claude's settings. Cowork can use the skills turned on there.
-The builder validates all inputs before creating archives and rejects Code-only
-fields without stripping them. The two Fire and Fury packages currently contain
-`effort`, and `claude-subagent-orchestration` uses a reserved upload name. The
-portable build is blocked until those packages are deliberately adapted for
-uploads. CI and the default `-Target repo` build produce Claude Code
-source ZIPs; those artifacts are not upload-certified. Career Workbench is distributed as its complete repository bundle instead of individual career ZIPs; do not upload that combined bundle as a single skill.
+Claude's skill-upload format allows fewer frontmatter fields than Claude Code plugins, so upload ZIPs are not available yet. `./scripts/Build-SkillZips.ps1 -Target portable` checks every package before it builds anything, and it currently refuses: the Fire and Fury skills set `effort`, and `claude-subagent-orchestration` uses a name that uploads reserve. The default build (`-Target repo`) makes Claude Code source ZIPs, which are not tested as uploads. Do not upload the Career Workbench bundle as a single skill.
 
 ## Billing for Codex
 
-Codex runs that the claude-subagent-orchestration skill starts bill your ChatGPT plan by default. They bill an OpenAI API key only after an administrator locks the computer to API billing. The skill's wrapper prints who pays before every run. Setup steps, key storage choices, the guards, and what was tested are in [Billing for Codex](plugins/agent-workflow/skills/claude-subagent-orchestration/references/billing.md).
+Codex runs that the claude-subagent-orchestration skill starts bill your ChatGPT plan unless an administrator locks the computer to API billing, and the skill prints who pays before every run. Setup steps, the guards, and what was tested are in [Billing for Codex](plugins/agent-workflow/skills/claude-subagent-orchestration/references/billing.md).
 
 ## Local resources
 
@@ -107,8 +100,4 @@ On Windows, some paths in this repository are up to 150 characters long. If a cl
 
 ## Contributing and license
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the layout, the local-resource rules, and the checks. Released under the [MIT License](LICENSE). See [NOTICE.md](NOTICE.md) for trademarks and third-party material.
-
-## Development and production
-
-Dev Center owns development, maintenance, provenance, tests and release tooling. This repository is the production output. Implement fixes in Dev Center and promote them through its publisher; do not maintain a separate source copy here. The publisher builds `bundles/career-workbench.zip` before validating and committing each release. `python tools/build_career_bundle.py --check` verifies its freshness.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the layout, the local-resource rules, and the checks to run before a pull request. Released under the [MIT License](LICENSE). See [NOTICE.md](NOTICE.md) for trademarks and third-party material.

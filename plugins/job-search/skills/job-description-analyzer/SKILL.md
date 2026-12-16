@@ -3,7 +3,7 @@ name: job-description-analyzer
 description: Analyze job postings, calculate match scores, identify gaps, and create application strategy
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Job Description Analyzer
@@ -97,7 +97,7 @@ Identify three types:
 
 ### Step 3: Calculate Match Score
 
-Build and grade the requirement ledger with the requirement audit in the `job-posting-review` skill before you score. It splits bundled requirements, grades each named item against the user's records, and calculates years of experience from dates. Calculate the match with that skill's Background Match rules and use its Decision rules, including confirmed user preferences and validation. Use the ledger grade to describe each unmet item.
+Build and grade the requirement ledger with the requirement audit in the `job-posting-review` skill before you score. Interpret alternatives and examples before splitting. Cover all duties, group overlapping competencies once and preserve separate claim limits. Calculate the match with that skill's Background Match rules and use its Decision rules, including confirmed user preferences and validation. Use the ledger grade to describe each unmet item.
 
 ### Step 4: Gap Analysis
 
@@ -138,7 +138,7 @@ Use this report structure with the actual graded ledger and computed score. Neve
 **Recommendation:** [Computed Decision, including validation overrides]
 
 ## Requirements breakdown
-[Ledger: exact requirement, type, evidence grade, source, and claim limit]
+[Ledger with clause, scoring home, importance, grade, exact credit, evidence and claim limit. Include component sums, functional performance, uncertainty, screening risk, preference fit and eligibility. Use the shared scoring audit for the recommendation.]
 
 ## Strengths and gaps
 [Supported strengths; every unmet or unverified requirement and its limits]
