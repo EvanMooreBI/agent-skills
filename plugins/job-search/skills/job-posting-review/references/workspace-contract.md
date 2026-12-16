@@ -8,7 +8,7 @@ related:
 ---
 # Workspace and evidence contract
 
-Read this contract before using personal context in any Career Workbench skill. For pay-only research, read only the supplied role, location, currency, and pay preferences; do not open career records or the application log.
+Read this contract before using personal context in any Career Workbench skill. For pay-only research, read only supplied job duties, scope, level, industry, technical requirements, location, currency, pay terms, stage and research direction; do not open career records or the application log.
 
 ## Context and source authority
 
@@ -53,7 +53,7 @@ Ordinary reviews read career context and return recommendations. Apart from the 
 
 A review archive is optional. It lets other agents, such as one that prepares applications, read a finished review. Use one only when repository instructions or the workspace map name it, and follow their file, naming, commit, and push rules. A review may write two things there: one record holding its own verified output, and the archive's index entry for it.
 
-- Save the delivered output verbatim: the decision table, every list after it, and any other section.
+- Save the complete delivered review, including the Scoring audit, subject to the archive content limits. Preserve older records without an audit as historical results.
 - Preserve each role heading and any linked handoff notes in the same record, in table order, so an agent can open one role and find its notes.
 - Remove anything the career records forbid storing, and anything private, such as a home address or credentials. Say what was removed.
 - Report the saved location, or say that the save failed and why. An unsaved review is still a complete review.

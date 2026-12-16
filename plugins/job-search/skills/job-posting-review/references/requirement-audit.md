@@ -1,71 +1,39 @@
 # Requirement audit
 
-Build one ledger per role before scoring. Read the whole posting, sentence by sentence, including the summary, duties, tools, pay notes, and application questions.
+Build one ledger per role before scoring. Read the entire posting and application questions. State the employer's purpose, success measures, main outcomes and expected ownership. Map every material clause, including late duties, named tools, domains, credentials, numbers and conditions. Retain the exact phrase and source section in working notes. Reuse verified candidate evidence across the batch.
 
-Each ledger row holds the exact posting wording, its source section, its type, the evidence grade, the evidence source, and any claim limit.
+## Interpret before splitting
 
-## Row types
+- Identify the action and required depth. Aptitude, familiarity, independent use, configuration, administration and leadership differ. A future commitment is a condition to verify by its deadline, not a present qualification.
+- Mark explicit minimums and unlabeled qualification lists Required unless the wording makes them optional. Mark desirable extras Preferred. Label substantive work Duty and terms such as location, hours, travel, pay and conditional pay ceilings Condition. Route conditions to validation and pay, outside the score.
+- Separate independently mandatory items in an “and” or “including” list. “Such as” and “e.g.” illustrate a capability without requiring each product. Grade alternatives once using the best permitted path. Preserve individual claim limits even for unchosen alternatives.
+- Group duties by distinct outcome, usually four to eight groups when useful. Include every substantive duty regardless of order. Link repetitions and related requirements to the same competency. Grade distinct work separately, such as specifying changes versus administering a system.
+- Give each competency an ID, one [scoring home](scoring-rules.md#background-match) and an importance justified by the posting's objectives, success measures, frequency and accountability. Essential is fundamental or non-negotiable, Core is recurring and material, Supporting is secondary, Incidental is minor. Repetition alone adds no weight. Keep a mandatory flag even when the scoring home is technical or functional.
+- A shared tool gap belongs once. For example, score platform proficiency once and assess the distinct analysis and requirements work on its own evidence. Keep limits for reporting, workflows and configuration individually. If a competency needs several overlapping subchecks, split its single weight equally among distinct aspects after deduplication. Never give examples or incidental tools an entire readiness component.
 
-| Type | Use for | Scored |
-|---|---|---|
-| Required | Items under requirements, qualifications, "must", or "you have", and unlabeled qualification lists | Yes |
-| Preferred | Items marked preferred, nice to have, a plus, or bonus | Yes |
-| Duty | The first six listed duties. With section headings, take them in turn from each section | Yes |
-| Extra duty | Duties after the first six, and tools or domains named inside any duty. A scored duty stays scored | No, but use them for claim limits |
-| Condition | Pay, location, travel, hours, deadlines, and other terms | No, send them to validation or pay conditions |
+## Evidence and limits
 
-## Splitting rows
+Record a short career source pointer, evidence grade, actual credit, material limitation and any forbidden claim per item. Check routed records, corrections, supporting sources and résumés including synonyms and equivalent work before assigning None. Current owning records and explicit limits prevail. Use the lower supported grade when uncertain about depth.
 
-- Split "and" lists and "including" lists of named tools or products. A named sub-item is its own row. A list of general skills in one bullet stays one row, graded on its weakest item.
-- Give an "or" list one row, graded on the user's best alternative.
-- Give sub-aspects of one domain one row. "Insurance operations, claims administration, and workflows" is one domain.
-- Merge repeated items into one row.
-- Put personal traits and generic soft skills, such as "team player" or "organized", in one row. Concrete skills, such as presenting to executives, get their own rows.
+| Grade | Credit | Evidence at the requested depth |
+|---|---:|---|
+| Direct | 1 | Demonstrated equivalent work |
+| Strongly transferable | .75 | Substantially equivalent with a manageable change in subject, tool, scale or depth |
+| Partially transferable | .50 | Relevant work with meaningful differences in responsibility or application |
+| Limited exposure | .25 | Familiarity, limited use or a supporting role |
+| None | 0 | No supporting evidence after checking, or an explicit restriction rules it out |
+| Unverified | unresolved | A material fact cannot be established, such as an unknown credential or inaccessible evidence |
 
-## Evidence grades
+Compare task, subject, complexity, independence, duration and frequency, organizational scale, decision authority, stakeholder seniority, delivery through implementation and post-launch accountability. Use outcomes as evidence without automatic metric bonuses. Assess a depth difference once. Keep traits contextual unless tied to concrete performance.
 
-Compare the task and the subject. For a tool, the task is the verb and the subject is the tool.
+A bare inventory or résumé mention earns at most Limited exposure. A different dashboard product can support transferable dashboard work without proving the requested product. A suite component does not establish sibling proficiency. If records expressly rule out independent proficiency and show assisted use only, grade an independent proficiency requirement None. Preserve attribution. Never turn interest into experience. Flag a possibly unrecorded item for confirmation and regrade if evidence changes.
 
-| Grade | Credit | Meaning |
-|---|---|---|
-| Direct | 1 | A project or role record shows the same task on the same subject |
-| Partial | 0.5 | A record shows the same task on a different subject, or the same subject at a lesser depth; or the item appears only in a skill inventory, a supporting source, or one of the user's resumes |
-| None | 0 | Neither, or the records exclude it |
-| Unverified | Not scored | A yes-or-no fact the records don't hold; send it to validation |
+## Experience and equivalent-experience degree rows
 
-Before grading None, search the routed records, supporting sources, and resumes for the term and its synonyms. When the grade is still in doubt, use the lower one.
+For a duration minimum, count documented months of the specified work as a main responsibility, including related roles expressly accepted. Count part-time at half and cap overlapping service at one month per calendar month. Separate specific industry experience, general employment and adjacent transfer. Never substitute unrelated time. Use exact credit min(qualifying months / minimum months, 1) in place of a grade fraction. Record the fraction, shortfall and screening implications. For example, 57/60 earns 95% with three months missing. Never penalize extra years.
 
-## Miss patterns
-
-Check each pattern before scoring:
-
-| Pattern | Rule | Example |
-|---|---|---|
-| Bundled requirements | Apply the splitting rules. | "Microsoft 365, including Teams, SharePoint, Power Platform, and Copilot" is four rows. |
-| Parent-skill credit | Credit in one tool never covers a sibling tool. Components of a parent product earn Partial at most for the parent. | Power Automate use does not cover Copilot, and earns Partial for Power Platform. |
-| Absent evidence | A required item with no record is unmet. Never call it thin or light. | Required Copilot with no recorded use is None. |
-| Inventory-only evidence | A skill list or passing mention without project evidence is Partial at most. | SharePoint named only in a skills inventory. |
-| Depth mismatch | Compare the verb: used, configured, administered, owned, or led. Apply recorded limits. | SharePoint use, when the records exclude administration. |
-| Assisted-only proficiency | When the evidence shows only AI-assisted use and the record rules out independent proficiency, grade a required proficiency, working-knowledge, or foundation row None. | Assisted scripting with an explicit limit on independent proficiency earns None for a working proficiency requirement. |
-| Experience arithmetic | Calculate months from dates, for the exact kind of experience asked for. Count only roles whose records show that work as a main duty. Count overlapping roles once, and part-time roles at half. Report the shortfall. | 4 years 8 months as a business analyst against 5+. |
-| Unverified credentials | Never assume a license, clearance, or citizenship. Mark it Unverified. | A required driver's license that the records don't mention. |
-| Duties-only items | Give tools and domains named only in duties an Extra duty row. | Azure DevOps, vendor management, or API configuration named in a duty. |
-| Conditional pay | Find conditions attached to any part of the range, and mark whether the user meets them. | The top of the range is reserved for telecom experience. |
-| Claim limits | Record what the user must not claim, including recorded restrictions. | Domains and tools with no evidence. |
-
-Grade a years requirement Direct at 100% or more of the required months, Partial at 80-99%, and None below that.
-
-## Equivalent-experience degree rows
-
-A degree row may allow equivalent experience, such as "or equivalent work experience" or "or equivalent professional experience". The posting itself says the experience satisfies the requirement, so do not ask the user about it.
-
-- The user lacks the degree or holds it in another field, and the posting's experience row for that work grades Direct: grade the degree row Direct, cite the posting's equivalent-experience clause as the evidence source, and leave the row out of `Main risk` and the unmet list.
-- The experience row grades Partial or None: grade the degree row Partial, and list the degree field under evidence to confirm.
-
-**Claim limit, required on every such row:** never state, imply, or write a degree, degree level, or field of study the user does not hold. Record this limit under items not to claim. The clause satisfies the requirement; it does not change the user's credentials.
+When a degree allows equivalent experience, test both paths. If qualifying experience satisfies the clause, mark it met, cite the clause and evidence, and omit the degree from risks. Link to the experience assessment without scoring the same months twice. If unclear, record what needs confirmation and any remaining shortfall. Never claim a degree, level or field the user lacks. Do not ask about a degree already resolved by an alternative.
 
 ## Finish the audit
 
-Confirm that every tool, credential, domain, number, and condition in the posting has a ledger row. A missing row means the score isn't ready.
-
-If a required item with no record may simply be unrecorded, list it under evidence to confirm. If the user adds evidence, regrade the row and rescore.
+Reconcile all source clauses to scored IDs, alternatives, conditions or contextual items. Recheck any missing coverage or repeated deduction before scoring. Keep unresolved facts visible. Record what is known, what is transferable, and what cannot be claimed. Save the compact [scoring audit](../SKILL.md#scoring-audit) with the review.

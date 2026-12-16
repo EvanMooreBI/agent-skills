@@ -3,7 +3,7 @@ name: resume-tailor
 description: Customize resume for specific job postings while maintaining truthfulness
 license: MIT
 metadata:
-  version: "1.2.1"
+  version: "1.3.0"
 ---
 
 # Resume Tailor
@@ -42,7 +42,7 @@ Think of your full experience as a library of achievements. Tailoring means sele
 ## Tailoring Process
 
 ### Step 1: Analyze the Job (Use Job Description Analyzer First)
-- Start from its graded requirement ledger. Tailor toward items the user's records support, and never add a claim for an item graded as unmet or unverified
+- Start from its graded requirement ledger. Prioritize underrepresented Essential and Core work. For transferable evidence, describe the actual work and tool at the documented depth. Never claim the missing qualification or imply proficiency from assisted use. Recheck legacy grades and current evidence before drafting.
 - Identify required skills and keywords with the keyword alignment procedure
 - Note the company's priorities
 - Understand the role's primary responsibilities

@@ -3,7 +3,7 @@ name: salary-negotiation-prep
 description: Research market rates, build negotiation strategy, and create counter-offer scripts
 license: MIT
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # Salary Negotiation Prep
@@ -32,13 +32,7 @@ Use this skill when the user wants to:
 
 ## The Negotiation Mindset
 
-**Key Principles:**
-1. Negotiation is expected - companies budget for it
-2. 84% of employers expect candidates to negotiate
-3. Not negotiating leaves $500K-$1M on the table over a career
-4. The goal is win-win, not adversarial
-
-**What You're Really Negotiating:**
+Use the employer’s stated flexibility and the evidence for this role. Discuss only the following elements that apply.
 - Base salary
 - Signing bonus
 - Annual bonus/commission
@@ -50,26 +44,11 @@ Use this skill when the user wants to:
 
 ## Research Phase
 
-**Start from a job review.** When the `job-posting-review` skill has reviewed this role, start from its pay conditions: the ask, the typical new-hire zone, and the "if asked" line. If the employer discloses a band before an offer, recompute the ask on that band with the [Suggested Requested Salary rules](../job-posting-review/references/scoring-rules.md#suggested-requested-salary), then rebuild the "if asked" line from the new ask and band. If the employer confirms a level different from the posting but gives no band, run the `job-market-pay-research` skill with that level and recompute the ask from its figures the same way. In both cases, discard the old ask and "if asked" line. Report the helper's figures with its Basis and Pay type, and leave out any percentile below that it did not give. If the new evidence gives no usable base-pay figures, quote no number, including in the scripts below, and ask for their budget. Counter only after a written offer, as the timeline below says.
+### Step 1: Verify market and employer evidence
 
-### Step 1: Determine Market Rate
+Start from the current review's pay conditions and Scoring audit when available. Treat legacy asks and generic new-hire zones as historical. Use the `job-market-pay-research` skill with the actual duty profile for dedicated screening research and comprehensive employer-specific offer research. Separate verified base from incentives, equity and total compensation. Preserve source dates, exact amounts, units, Basis, Pay type and limitations. Never fill missing percentiles with an inferred estimate.
 
-**Sources to Check:**
-- Levels.fyi (best for tech)
-- Glassdoor (general, take with grain of salt)
-- LinkedIn Salary
-- Blind (anonymous reports)
-- PayScale
-- Salary.com
-- H1B salary data (publicly available)
-
-**Build a Range:**
-```
-Low (25th percentile): $XXX,XXX
-Target (50th percentile): $XXX,XXX  
-High (75th percentile): $XXX,XXX
-Stretch (90th percentile): $XXX,XXX
-```
+Use the [Suggested Requested Salary rules](../job-posting-review/references/scoring-rules.md#suggested-requested-salary) for candidate value, likely base and confidence, opening request and acceptable range. Refresh on a changed level, location or band, discarding superseded numbers. Ask for the budget first. If evidence cannot support an acceptable request, quote no figure in any script. Keep the private floor, target and pay history out of recruiter language. Counter only after a written offer.
 
 ### Step 2: Know Your Value
 
@@ -183,7 +162,7 @@ Is there flexibility there?"
 
 **Script:**
 ```
-"I'm thrilled about the opportunity. The base salary is lower than I expected based on my research. For this role and market, I was expecting something in the $X-$Y range. Is there room to move closer to $X?"
+"I'm thrilled about the opportunity. The base salary is lower than I expected based on my research. For this role and market, I was expecting something in the $X-$Y range. Is there room to move closer to $Y?"
 ```
 
 ### Scenario 2: They Ask Your Salary Expectations First
@@ -193,7 +172,7 @@ Is there flexibility there?"
 "I'm flexible and focused on finding the right fit. What's the range you've budgeted for this role?"
 ```
 
-**If Pressed:**
+**If pressed and the evidence supports an acceptable range**
 ```
 "Based on my research for this role and market, I'm looking at $X-$Y, but I'm open to discussing the full compensation picture."
 ```
@@ -331,11 +310,9 @@ When preparing salary negotiation:
 **Location:** [City/Remote]
 **Experience Level:** [Years]
 
-**Market Range:**
-- 25th percentile: $XXX,XXX
-- 50th percentile: $XXX,XXX (target)
-- 75th percentile: $XXX,XXX
-- 90th percentile: $XXX,XXX (stretch)
+**Applicable employer terms and market evidence:** [Separate verified figures from inferences]
+**Likely base:** [Amount and confidence or unknown]
+**Opening request and range:** [Supported amounts or budget-first guidance]
 
 **Sources:** [List sources used]
 
@@ -360,7 +337,7 @@ When preparing salary negotiation:
 
 ## If They Push Back
 **Plan B:** [Alternative elements to negotiate]
-**Walk-away Point:** [Your minimum]
+**Private walk-away point:** [Never include this in the script]
 
 ## Key Talking Points
 1. [Your experience/value point]
@@ -375,7 +352,7 @@ When preparing salary negotiation:
 
 ## Implementation Checklist
 
-1. ✅ Research market rate from 3+ sources
+1. ✅ Check comparable sources and flag insufficient evidence
 2. ✅ Calculate total compensation (not just base)
 3. ✅ Identify your priorities
 4. ✅ Determine walk-away point

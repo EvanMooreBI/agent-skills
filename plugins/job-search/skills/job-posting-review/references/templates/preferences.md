@@ -20,7 +20,8 @@ Confirm or replace proposed defaults during setup. Blank facts remain unknown. D
 | Relocation | Not assumed; record the user's answer | |
 | Target roles / work | | |
 | Base-pay floor and period | | |
-| Base-pay target and period | | |
+| Base-pay target and period for likely offer attractiveness | | |
+| Preferred opening request and period, when competitive | | |
 | Schedule / travel / employment type | | |
 | Dealbreakers / avoided work | | |
 
