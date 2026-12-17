@@ -39,7 +39,7 @@ For a new application log use the template's fields; keep an existing schema and
 
 After career/evidence storage is selected, use the `career-context-builder` skill for users who need to discover, organize or enrich their history. Its reviewed batches own this interview and reusable fact writes; do not run a second intake here. Users with sufficient established context skip discovery. Read only supplied or routed sources. Ask for genuine interests or motivation only when needed for a requested answer.
 
-Present the proposed defaults together: USA, USD, remote plus local on-site/hybrid, and US citizenship. Confirm citizenship explicitly before saving it as a fact; refusal or no answer leaves it unknown. Ask for target roles, pay floor/target, relocation, and dealbreakers without inventing values. Preserve existing values unless the user requests a change.
+Present the proposed defaults together: USA, USD, remote plus local on-site/hybrid, and US citizenship. Confirm citizenship explicitly before saving it as a fact; refusal or no answer leaves it unknown. Ask for target roles, pay floor, likely-offer target, preferred opening request, relocation, and dealbreakers without inventing values. Preserve existing values unless the user requests a change.
 
 Ask for the maximum one-way driving miles and a local home-address file. There is no default number. Ensure `.job-search.local/` is ignored before creating a new local locator or address file. Use the [private-address template](templates/home-address.md); do not put the address in the Drive preferences or shared repository instructions. Show unresolved local-eligibility inputs if the user chooses not to supply them.
 
