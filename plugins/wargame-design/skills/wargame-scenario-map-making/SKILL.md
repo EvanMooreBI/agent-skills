@@ -36,12 +36,12 @@ Set up a missing resource with the user:
 
 ## Workflow
 
-1. **Source-lock first.** Re-read the current scenario/OOB immediately before mapping. Record exact table size, orientation, ruleset scale, turns, force totals, starting formations, reserves, reinforcement turns/edges, victory objectives, terrain rules, and the latest accepted historical/visual map baseline.
+1. **Source-lock first.** Re-read the accepted scenario or setup brief immediately before mapping. Resolve any changes to scale, dimensions, or unit level before final map production. Record exact table size, orientation, ruleset scale, turns, force totals, starting formations, reserves, reinforcement turns/edges, victory objectives, terrain rules, and the latest accepted historical/visual map baseline.
 2. **Separate evidence levels.** Keep historical facts, scenario design decisions, and cosmetic abstractions distinct. Never present an abstraction as documented history.
 3. **Freeze terrain topology.** Once roads, lanes, streams, crossings, settlements, major clearings, and objectives are researched and accepted, treat them as immutable unless new evidence or an explicit user change requires otherwise. A text/OOB correction is not permission to redesign the road network.
 4. **Build a true-scale battlefield viewport.** The playable rectangle must have the physical table's exact aspect ratio. Use the accepted compact white surround without sidebars or repeated rule summaries.
 5. **Place zones by scenario logic, not graphic convenience.** A road is not automatically a deployment boundary. If a formation operates astride it, its zone must straddle it.
-6. **Distinguish deployment from reinforcement.** Starting formations get deployment/support zones. Later off-table formations get entry arrows/frontages, not shaded starting zones. Forces that never enter get no map zone.
+6. **Distinguish deployment from reinforcement.** Starting formations get deployment/support zones. Mark later off-table formations with entry arrows or frontages. Label each with the arriving formation and its turn or trigger. Forces that never enter get no map zone.
 7. **Render last.** Prefer deterministic SVG/Python/vector overlays for rulers, zone polygons, measurements, labels, legends, and entry arrows; use image generation primarily for terrain artwork/style. For a localized correction, edit the existing image rather than regenerating the entire map.
 8. **Validate against the scenario before handoff.** Any mismatch is a specification failure, not a cosmetic issue.
 

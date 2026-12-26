@@ -15,6 +15,8 @@ Use the full name **Brigade Fire and Fury 2nd Edition**, never its shorthand. Ca
 
 Default section order: Scale; The scenario; Terrain; Setup; Deployment; Reinforcements; Game length; Union order of battle; Confederate order of battle; Stands required; Victory conditions; Objective control; Rating and artillery notes; Sources. Match a supplied example's typography and retained sections. Never add a Project References section. Sources is the historical bibliography and must remain distinct from internal authoring references.
 
+For a new player document with a finished map, use a single-column title page, a dedicated map page, then two columns with 11-point body text unless a supplied format governs. Use Feature and Effect for the terrain table. Put any map-reading note needed during play in one of those cells. Keep table-edge measurements in deployment, arrival, and objective text. Start Victory conditions on a new page when using this layout.
+
 Use feet for overall table dimensions, such as **8 × 5 feet**. Use inches for supported on-table distances and dimensions. Use bold sentence lead-ins for explanatory paragraphs, such as **Union cavalry.** or **Greater Losses Victory Condition.** Bold only the subject and its terminal period, not the entire paragraph.
 
 Use this playing-time sentence with the scenario's values:
@@ -62,6 +64,8 @@ Build Stands required from [the stands required table template](fire-and-fury-st
 
 ## Victory templates
 
+For new scenarios, consult two or three publisher scenarios before choosing points, casualty thresholds, and arrival rules. The Sickles' Salient v6, Cedar Mountain v2, and Prairie Grove v6 examples reviewed on 2026-12-25 vary in ground scoring and casualty thresholds. Use 1 VP and 25 percent of combat stands, including guns, as starting design values where appropriate. State starting control for each objective and specify which side can score it. Those examples bring reinforcing groups on at double-quick without a maneuver check. State the applicable arrival rule for this scenario.
+
 Write one native bullet per VP condition, followed by the win/draw rule. Put any condition-specific explanation below the list with a bold sentence lead-in. Parameterize objective names, scoring turn and VP values; do not copy them from another battle.
 
 ### Heavy Casualties Modifier
@@ -75,15 +79,15 @@ Preserve this user-approved template's wording and formatting. **Greater Casualt
 
 ### Objective control
 
-Use the following template, substituting the objective count, last player side and control radius. Preserve explicitly approved scenario variations. Check timing against that scenario's turn order. Do not add a geometry-dependent claim that control areas do not overlap unless a completed map establishes it.
+Use the following template, substituting the starting control, last player side and control radius. Preserve explicitly approved scenario variations. Check timing against that scenario's turn order. Do not add a geometry-dependent claim that control areas do not overlap unless a completed map establishes it.
 
-All {objective count} objective points start neutral. Check control after the {last player side} player turn, when both sides have completed the turn. A brigade qualifies if it is not broken and at least one complete troop stand lies wholly within {control radius} inches of the objective point.
+{State which side controls each objective at setup, or say that all start neutral.} Check control after the {last player side} player turn, when both sides have completed the turn. A brigade qualifies if it is not broken and at least one complete troop stand lies wholly within {control radius} inches of the objective point.
 
 Infantry and both mounted and dismounted cavalry qualify. A horseholder marker alone does not. Artillery and leaders cannot capture or contest. Disorder does not prevent an otherwise eligible brigade from doing so.
 
 If only one side has qualifying troops in the control area, it captures the objective. If both sides qualify, the objective is contested and ownership does not change. If neither qualifies, ownership also remains unchanged.
 
-A captured objective remains controlled after its owner leaves. An objective contested while still neutral remains neutral. At the final check, a contested objective awards its VP to its previous owner; a neutral objective awards none. A complete stand can qualify for only one objective.
+A captured objective remains controlled after its owner leaves. An objective contested while still neutral remains neutral. At the final check, a contested objective awards its VP to its previous owner if that side is eligible to score it; a neutral objective awards none. A complete stand can qualify for only one objective.
 
 ## Remove core-rule repetition
 

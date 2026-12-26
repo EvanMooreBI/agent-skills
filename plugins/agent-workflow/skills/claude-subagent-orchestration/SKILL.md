@@ -97,7 +97,7 @@ It prints percent used, percent left, and the reset time for the 5-hour and week
 | Light | Luna, read-only | Searches that need more than about three Grep or Glob rounds, facts from large or many files, log triage, doc-drift candidate lists, formatting and extraction, tickets from an approved spec | `Explore` agent, or `general-purpose` agent with `model: haiku` |
 | Implement, bounded | Luna, workspace-write in a worktree | The coding rows of the Luna table | Claude `Agent` with `model` omitted, so it inherits |
 | Implement, judgment | Sol, workspace-write in a worktree | Features spanning files, unfamiliar code, tricky bugs, root-cause work, and work sent on from Luna | Main thread |
-| Review | Sol, `codex exec review`, read-only | A finished multi-file or consequential diff, before the task is reported done | `fallback-code-reviewer` when installed, otherwise a code-review subagent such as `feature-dev:code-reviewer` from the `feature-dev` plugin, otherwise a `general-purpose` agent told to review the diff |
+| Review | Sol, read-only with the review prompt | A finished multi-file or consequential diff, before the task is reported done | `fallback-code-reviewer` when installed, otherwise a code-review subagent such as `feature-dev:code-reviewer` from the `feature-dev` plugin, otherwise a `general-purpose` agent told to review the diff |
 | Analysis | Sol, read-only | Requirements, design, and task-list critique, and tickets that must decide scope, dependencies, priorities, or missing acceptance criteria | `fallback-adversarial-reviewer` when installed, otherwise a `general-purpose` agent |
 
 A `fallback-*` agent is installed when the Agent tool lists it. These agents run Sonnet at `high` effort, skip CLAUDE.md files, and add a severity to each finding. Their prompt follows the Prompt contract without its first line and must state any repository rules the review depends on. An output that ends with `PARTIAL` did not finish; rerun it on the parts it lists.
@@ -117,7 +117,7 @@ Never enable writes for credentials, `.env` files, deploys, live data migrations
 3. Install dependencies in the main thread first. The workspace-write sandbox blocks network access by default.
 4. Run Codex with the write command below.
 5. Codex does not commit. The main thread reads the full diff, runs the checks, and commits in the worktree.
-6. Run Sol review on the branch with `--base <base>`, even when Sol wrote the code. Each review is a fresh session.
+6. Run Sol review on the branch by the [Review loop](#review-loop), even when Sol wrote the code. Each review is a fresh session.
 7. Merge by the repository's rules and state the merge status. Remove the worktree after the merge.
 8. Give parallel writers one worktree each, with disjoint files.
 
@@ -256,7 +256,7 @@ python3 '<skill-dir>/scripts/codex_guard.py' exec -m <model> -c model_reasoning_
 
 For a write run, use the same command with `-s workspace-write` and `-C '<worktree>'`.
 
-Review, run from the repository or worktree root. Use `--uncommitted` for working-tree changes, `--base <base>` for a branch, or `--commit <sha>` for one commit.
+Built-in review, when the installed CLI supports the review prompt contract. Run from the repository or worktree root. Use `--uncommitted` for working-tree changes, `--base <base>` for a branch, or `--commit <sha>` for one commit.
 
 ```powershell
 [void][System.IO.Directory]::CreateDirectory('<scratchpad>')
@@ -293,7 +293,7 @@ Every read-only prompt also states:
 3. "Read-only. Do not edit files."
 4. The output format: at most 40 lines, one finding per line as `path:line - claim`, and `UNKNOWN` where the answer is not in the files.
 
-A requirements, design, plan, or task-list critique also states: "Report only material issues: issues that would change an outcome on a realistic input, or that contradict another rule." It also states the deployment context and that simplicity is a requirement, using the reviewer clause in the `overengineering-triage` skill. Without these, any precise rule set yields findings, and fixing them grows the plan.
+A code review or a requirements, design, plan, or task-list critique also states: "Report only material issues: issues that would change an outcome on a realistic input, or that contradict another rule." It also states the deployment context and that simplicity is a requirement, using the reviewer clause in the `overengineering-triage` skill. Without these, any precise rule set yields findings, and fixing them grows the plan.
 
 For either critique runner, name the corpus, fixtures, callers, or configuration that define realistic inputs. List decisions already made and facts already verified. A finding cites an observed input or explains a reachable hypothetical. A challenge to a settled item cites the contradictory evidence.
 
@@ -321,9 +321,9 @@ Codex output is a lead, not a fact. Before acting on a claim, read only the cite
 
 ## Review loop
 
-1. After implementation, pick the review effort from the Sol table and run Sol review. Use `--base <base>` for a worktree branch.
+1. After implementation, pick the review effort from the Sol table. Use the Prompt contract, including the reviewer clause and settled decisions. If built-in review cannot accept those instructions, use read-only `codex exec` with a prompt that names the diff, such as `git diff <base>...HEAD`. Return `NO FINDINGS` when nothing qualifies.
 2. Fix actionable findings inside the task's scope. Before adopting a finding that adds a mechanism, such as a rule, fallback, option, check, or file, triage it with the `overengineering-triage` skill. Ignore style preferences the repository does not enforce.
-3. Rerun the review. Stop when no finding remains that step 2 would fix, or after 3 rounds.
+3. Rerun the review. Stop when no actionable finding remains or after three rounds by default. Apply the non-convergence check in the `overengineering-triage` skill after each round, including when asked to loop until clean.
 4. In the main thread, record each finding from any round that was not fixed, except style preferences ignored in step 2, in the plan or spec that owns the task. Give each one a disposition and a one-line reason: deferred (later work), won't fix (accepted as is), or rejected (the finding is wrong). Record the claim and its disposition, not the raw review output. Commit that edit with the task's other changes. If the task has no plan or spec, list these findings under the one-line result in step 5 instead.
 5. Report the result in one line: rounds run, findings fixed, findings left, and whether the last round's fixes were reviewed.
 

@@ -113,6 +113,8 @@ All generation is local. Production dice use `RandomNumberGenerator.GetInt32(1, 
 
 ## Validation
 
+Before releasing a change to a Brigade file listed in Regimental's current [render provenance](../reg-fire-and-fury-random-army-generation/references/render-provenance.json), review its diff and run Regimental's `tests/Test-ProtectedSources.ps1`. Refresh only the reviewed current LF hashes for changed files. Keep the original port hashes and Regimental baseline.
+
 Run the package tests from this skill's folder:
 
 ```powershell

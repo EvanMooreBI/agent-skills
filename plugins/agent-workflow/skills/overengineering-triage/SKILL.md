@@ -77,7 +77,7 @@ For a batch of findings, apply the test to each proposed fix rather than to the 
 
 A finding counts only when its author can name the trigger and the consequence. Speculation that a change might break something is not enough. When nothing in a round qualifies, adopting nothing is the right result.
 
-After each round, count the rules that the adopted fixes add and remove. When a round adds more than it removes, or the plan has grown beyond the request, stop the loop and re-scope with the user. Say whether the fixes applied after the most recent review were reviewed. When a capped loop applies fixes after its last review, those fixes are unreviewed.
+After each round, count the rules that the adopted fixes add and remove. When a round adds more than it removes, or the plan has grown beyond the request, stop the loop and re-scope with the user. Apply this check even when asked to loop until clean. If reviewers keep finding faults in free-text heuristics introduced by the preceding round, stop and reassess whether explicit data or human judgment can handle the variation. Say whether the fixes applied after the most recent review were reviewed. When a capped loop applies fixes after its last review, those fixes are unreviewed.
 
 To get fewer inflated findings, give reviewers this clause:
 
