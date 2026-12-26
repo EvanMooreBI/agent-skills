@@ -16,13 +16,14 @@ Produce complete, playable miniature wargaming scenarios with narrative context,
 ## Required Workflow
 
 1. Check local resources as described in Local resources below.
-2. Intake: identify rules system, period, battle or premise, available miniatures, terrain, table size, players, session length, experience level, scenario type, and campaign/solo/convention context.
-3. Ask only for critical missing information. Always ask for the rules system if it is not provided and cannot be inferred. Never ask more than 3 questions at once.
+2. Intake: identify rules system, period, battle or premise, available miniatures, terrain, table size, figure scale, unit level, players, session length, experience level, scenario type, and campaign/solo/convention context.
+3. Ask only for critical missing information. Ask before designing when the table dimensions, figure scale, or unit level are unknown. Ask for the rules system if it is unclear. Never ask more than 3 questions at once.
 4. Infer reasonable defaults from context and state assumptions explicitly.
 5. Read source/applicability, core principles, and relevant context in [the design patterns](scenario-design-patterns.md). Design the mission, OOB, terrain, deployment, victory conditions, asymmetry, special rules, and time structure. Check both sides' decisions, player participation, and objective feasibility.
 6. Research historical TO&E, specific units, geography, and named rules-system conventions when needed. Do not guess historical OOBs, equipment, terrain, or official game terminology.
 7. For Brigade Fire and Fury 2nd Edition, first read [its required reference and templates](references/brigade-fire-and-fury.md). For other systems, use `scenario-output-template.md`, adapting depth to scenario scale. Every Brigade Fire and Fury 2nd Edition and Regimental Fire and Fury scenario includes a Stands required table built from [its template](references/fire-and-fury-stands-required.md).
-8. Run `design-checklist.md` before delivering and fix issues found.
+8. For new scenarios that need coordinated map, player document, or labels, get agreement on a short setup brief before final production. Include size, scale, stand totals, reasons for setup areas, arrival turns, objectives and VP, special rules, and estimated opening contact by wing. A supplied accepted scenario can serve as the brief. When geometry is pending, label timings provisional and follow the map prerequisite. Review the final artifacts after setup is settled.
+9. Run `design-checklist.md` before delivering and fix issues found.
 
 For the full phase-by-phase process, context-specific guidance, system adaptation rules, and anti-pattern table, read `references/scenario-workflow.md`.
 

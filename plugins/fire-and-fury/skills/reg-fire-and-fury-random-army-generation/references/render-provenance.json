@@ -14,7 +14,7 @@
   },
   "brigadeTechnicalReference": {
     "scripts/render-labels.js": "3f590282ee16e955261ae2b76a84dbd95d04529f34d197a9b0e5be957f36c7bd",
-    "scripts/Generate-BrigadeFireAndFuryLabels.ps1": "b55934971ea8ed18992df613f740b0255be25ba16d2bda2f834d312bae4b742b",
+    "scripts/Generate-BrigadeFireAndFuryLabels.ps1": "7b58702d3472a776c5206038e77ba4b10c5693288a8f0079b6da0a57c8e8ee4d",
     "scripts/validate_pdf.py": "69d34dcf0210525321bd5238b237ba9840977870b8e79afe25d8680b95606f13",
     "scripts/formation-layout.js": "4e49fcff247aad71b4f64e723e39ef060844641e23031525dbbd828db5a26466"
   },

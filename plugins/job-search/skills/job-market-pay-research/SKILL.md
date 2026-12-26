@@ -18,6 +18,10 @@ For each role identify outcomes, recurring duties, technical depth, industry, se
 2. Seek two supporting benchmarks from credible salary databases or government wage statistics. Check the occupation definition, population and geography. Prefer the official release or public series over a mirror. Use government publication date for recency and preserve the reference period.
 3. Open every cited source. Compare duties, decision scope, tool depth, experience, sector, eligible location, date and pay structure. Record why each influences the result or serves only as context. Prefer applicable current employer evidence. Flag closed, undated, broader, nonlocal and senior comparisons. Deduplicate syndicated copies and common underlying surveys. Reuse evidence for genuinely comparable roles within a batch, reassessing each fit.
 
+If the BLS site denies a fetch, use the official public API for the matching OEWS series before consulting a mirror. The [BLS v1 time-series API](https://api.bls.gov/publicAPI/v1/timeseries/data/) returned keyless metro OEWS percentiles in verification on 2026-12-15. Look up the series for the area and occupation. Request the annual 25th percentile, median, and 75th percentile for the same reference year. If the API and official release are unavailable, use a mirror that names the BLS file and release date. Cross-check a figure against official release text before treating it as verified and name the mirror in the source line.
+
+For Built In, examine the page's JSON-LD `MonetaryAmountDistribution` named `base` for `percentile25` and `percentile75` when present, as observed on 2026-12-09. Record the visible min and max as extremes when percentile fields are absent.
+
 ## Budget and stopping
 
 Begin with 3–5 targeted queries per role, at most eight ordinarily. Count queries, including reused searches once per applicable role, across the initial batch and follow-ups. Stop early when credible, functionally aligned evidence supports a defensible result and more searching is unlikely to change it. Targets are guides, never reasons to include weak evidence. Overlapping ranges alone do not establish agreement.
