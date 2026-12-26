@@ -259,6 +259,7 @@
       "files": [
         "SKILL.md",
         "references/keyword-alignment.md",
+        "scripts/keyword_bank.py",
         "NOTICE.md",
         "LICENSES/ResumeSkills-MIT.txt"
       ]

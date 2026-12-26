@@ -104,6 +104,7 @@ class PackageTests(unittest.TestCase):
     def test_only_skill_scripts_may_be_python(self):
         files = builder.collect(self.root)
         self.assertIn("skills/application-form-filler/scripts/field_audit.py", files)
+        self.assertIn("skills/resume-tailor/scripts/keyword_bank.py", files)
         target = self.root / "plugins/job-search/skills/resume-tailor/tools/run.py"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text("print()", encoding="utf-8")
