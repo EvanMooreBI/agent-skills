@@ -34,6 +34,9 @@ Apply only to that system:
 
 ## Objectives & Victory
 
+- [ ] Explain each starting area, scoring feature, and arrival in terms of the historical premise or the player's mission. Consider whether a route off the table warrants scoring. A feature that matters only as a step toward another can stay as terrain.
+- [ ] Name special rules for the events or people they represent. Label invented events hypothetical.
+
 - [ ] Victory conditions are objective-based (not pure elimination)
 - [ ] Objectives create meaningful choices. A single extended or compact objective has viable tactical options.
 - [ ] Both sides can realistically win
@@ -78,7 +81,8 @@ Apply only to that system:
 - [ ] Each special rule creates a meaningful player decision
 - [ ] There is a reason to maneuver rather than sit and shoot
 - [ ] Both sides have meaningful decisions, including defender movement or commitment choices where the mission permits.
-- [ ] Reinforcement timing creates uncertainty or decision pressure (if reinforcements exist)
+- [ ] Use board distances, terrain costs, and the ruleset's movement rates to estimate each wing's contact turn and each reinforcing group's first playable turn. Check that arrivals have time to affect the result.
+- [ ] For each restriction on a player's pieces, test a game in which the opponent never meets the release trigger. Add a turn limit or another way to keep play moving when delay would dominate. Give the restricted player a useful opening decision.
 - [ ] Unfamiliar core subsystems and special rules fit player experience and available time.
 - [ ] Session duration, simulated duration, and achievable actions are distinguished. Deadlines allow deployment, travel, and tasks.
 - [ ] The session cutoff has a scoring procedure that preserves native mechanics where possible.

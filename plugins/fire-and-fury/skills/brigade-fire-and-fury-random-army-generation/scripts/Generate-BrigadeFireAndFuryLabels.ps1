@@ -55,7 +55,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Label HTML rendering failed with exit code $LASTEXITCODE." }
     $browser = Find-BffBrowser
     $profileDirectory = Join-Path $temporaryDirectory 'browser-profile'
-    $htmlUri = ([uri]$htmlPath).AbsoluteUri
+    $htmlUri = [System.UriBuilder]::new('file', '', -1, $htmlPath).Uri.AbsoluteUri
     $arguments = @(
         '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--disable-extensions',
         "--user-data-dir=`"$profileDirectory`"", "--print-to-pdf=`"$pdfPath`"", $htmlUri
