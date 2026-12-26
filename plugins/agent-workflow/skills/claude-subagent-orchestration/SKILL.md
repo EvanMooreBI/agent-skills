@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code with the Codex CLI and Python 3, in a git repository. Codex is billed to a ChatGPT plan, or to an OpenAI API key when an administrator locks the computer to API billing. Commands are given for PowerShell and bash. Tested only on Windows 11 with Codex CLI 0.163.0.
 metadata:
   author: EvanMooreBI
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 # Subagent Orchestration
 
@@ -297,6 +297,12 @@ A code review or a requirements, design, plan, or task-list critique also states
 
 For either critique runner, name the corpus, fixtures, callers, or configuration that define realistic inputs. List decisions already made and facts already verified. A finding cites an observed input or explains a reachable hypothetical. A challenge to a settled item cites the contradictory evidence.
 
+Every prompt for a second or third review or critique round also states:
+
+1. The earlier findings, each with its disposition: fixed, deferred, won't fix, or rejected. Give a one-line reason for each one not fixed.
+2. The repair diff, as a commit range, or as a file in the scratchpad when the fixes are not committed or the reviewer cannot run git.
+3. "Treat each fix as a claim. Check that it resolves its finding and breaks nothing else. Report any material issue missed earlier, including outside the repairs. Do not raise an unfixed finding again without new evidence."
+
 Every write prompt also states:
 
 1. The goal in one sentence.
@@ -321,9 +327,9 @@ Codex output is a lead, not a fact. Before acting on a claim, read only the cite
 
 ## Review loop
 
-1. After implementation, pick the review effort from the Sol table. Use the Prompt contract, including the reviewer clause and settled decisions. If built-in review cannot accept those instructions, use read-only `codex exec` with a prompt that names the diff, such as `git diff <base>...HEAD`. Return `NO FINDINGS` when nothing qualifies.
-2. Fix actionable findings inside the task's scope. Before adopting a finding that adds a mechanism, such as a rule, fallback, option, check, or file, triage it with the `overengineering-triage` skill. Ignore style preferences the repository does not enforce.
-3. Rerun the review. Stop when no actionable finding remains or after three rounds by default. Apply the non-convergence check in the `overengineering-triage` skill after each round, including when asked to loop until clean.
+1. Before the first review of code that limits what something can do, such as a gate, sandbox, or permission, run it against hostile input yourself and fix what you find. After implementation, pick the review effort from the Sol table. Use the Prompt contract, including the reviewer clause and settled decisions. If built-in review cannot accept those instructions, use read-only `codex exec` with a prompt that names the diff, such as `git diff <base>...HEAD`. Return `NO FINDINGS` when nothing qualifies.
+2. Fix actionable findings inside the task's scope. Before adopting a finding that adds a mechanism, such as a rule, fallback, option, check, or file, triage it with the `overengineering-triage` skill. Ignore style preferences the repository does not enforce. For each adopted finding, search for other cases of the same problem before fixing any. Collect every open finding, including those from automatic scans, into one commit before the next review.
+3. Rerun the review with the follow-up items from the [Prompt contract](#prompt-contract). Stop when no actionable finding remains or after three rounds by default. Apply the non-convergence check in the `overengineering-triage` skill after each round, including when asked to loop until clean.
 4. In the main thread, record each finding from any round that was not fixed, except style preferences ignored in step 2, in the plan or spec that owns the task. Give each one a disposition and a one-line reason: deferred (later work), won't fix (accepted as is), or rejected (the finding is wrong). Record the claim and its disposition, not the raw review output. Commit that edit with the task's other changes. If the task has no plan or spec, list these findings under the one-line result in step 5 instead.
 5. Report the result in one line: rounds run, findings fixed, findings left, and whether the last round's fixes were reviewed.
 
@@ -331,7 +337,7 @@ Codex output is a lead, not a fact. Before acting on a claim, read only the cite
 
 1. Before the first round, review the plan or spec yourself against the user's original request, and cut anything the request did not ask for.
 2. Run the Analysis row with the materiality line from the Prompt contract.
-3. Triage the round's findings with the `overengineering-triage` skill in the main thread. Fix the material findings it adopts or simplifies inside the request's scope, using the smaller fix for a simplified one, then rerun. Stop when no material finding remains, or after 3 rounds.
+3. Triage the round's findings with the `overengineering-triage` skill in the main thread. Fix the material findings it adopts or simplifies inside the request's scope, using the smaller fix for a simplified one, then rerun with the follow-up items from the Prompt contract. Stop when no material finding remains, or after 3 rounds.
 4. Stop early and re-scope with the user when a round's fixes add more rules than they remove, or when the plan has grown beyond the request.
 5. When a finding was rejected because the prompt omitted known context, correct the prompt before the next round. Record reusable omissions in the project's lesson records.
 6. Record unfixed findings and report the result as in steps 4 and 5 of the Review loop.
