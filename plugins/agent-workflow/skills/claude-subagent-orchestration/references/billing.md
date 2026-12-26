@@ -21,6 +21,8 @@ The lock decides who pays. Your sign-in, a ChatGPT login or an API key, only has
 
 Before every run, the skill's wrapper prints who pays, for example `Billing: ChatGPT plan` or `Billing: OpenAI API, per token, key ending abcd`. To check at any time, ask Claude to run `scripts/codex_guard.py --status` from the skill folder.
 
+On the ChatGPT plan, `scripts/codex_guard.py --usage` shows how much of your 5-hour and weekly usage is left and when each resets. Claude runs it before it gives Codex work, and asks you first when the work could take weekly use over 75% and the reset is more than 24 hours away. It asks Codex's app server for the numbers, starts no Codex session, and does not apply to API billing.
+
 In the commands below, `<skill folder>` is where the skill is installed, for example `~/.claude/skills/claude-subagent-orchestration` if you copied it there. Ask Claude for the exact path if you are not sure.
 
 ## Use the ChatGPT plan
@@ -121,7 +123,7 @@ If the hook file moves or is deleted, Claude Code blocks every matched action un
 
 ## What was tested
 
-Everything below ran on one Windows 11 computer with Codex CLI 0.163.0, Python 3.14, and PowerShell 7.6, in October and November 2026. On Linux and macOS, only the unit tests run, in the agent-skills repository's CI.
+Unless a line says otherwise, everything below ran on one Windows 11 computer with Codex CLI 0.163.0, Python 3.14, and PowerShell 7.6, in October and November 2026. On Linux and macOS, only the unit tests run, in the agent-skills repository's CI.
 
 Tested:
 
@@ -129,6 +131,7 @@ Tested:
 - Both lock modes, switched with `Set-CodexBillingLock.ps1`, using fake API keys. The API rejected every fake key with a 401, so nothing was billed.
 - A fake key from `CODEX_API_KEY`, and a fake key stored in the Windows keyring with `cli_auth_credentials_store = "keyring"` and the PowerShell 7 sign-in command above.
 - Switching back to the ChatGPT plan, with the ChatGPT sign-in unchanged.
+- `--usage` on a ChatGPT Plus plan with Codex CLI 0.171.0, in December 2026. It created no session file. Codex marks the app server as experimental, so a later version may change it; the check then reports `unknown`.
 
 Not tested:
 
@@ -137,4 +140,5 @@ Not tested:
 - Codex deleting an existing `~/.codex/auth.json` when it saves a sign-in to the keyring. This statement comes from the Codex source code.
 - A key stored with `codex login --with-api-key` replacing a real ChatGPT sign-in. This statement also comes from the Codex source code.
 - A real API key, real per-token billing, and OpenAI's hard spend limit.
-- Codex CLI versions other than 0.163.0.
+- Codex CLI versions other than 0.163.0, except for the `--usage` check above.
+- `--usage` when a plan has really reached a limit. The unit tests cover that case with a stand-in.

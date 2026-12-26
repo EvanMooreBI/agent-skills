@@ -21,6 +21,24 @@ with open(state, "a", encoding="utf-8") as f:
 if sys.argv[1:3] == ["login", "status"]:
     print(os.environ.get("STUB_LOGIN", "Logged in using ChatGPT"), file=sys.stderr)
     sys.exit(int(os.environ.get("STUB_LOGIN_CODE", "0")))
+if sys.argv[1] == "app-server":
+    reply = os.environ["STUB_USAGE"]
+    for line in sys.stdin:
+        message = json.loads(line)
+        with open(state, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"sent": message.get("method")}) + "\\n")
+        if message.get("method") == "initialize":
+            print("a log line that is not JSON", flush=True)
+            print(json.dumps({"method": "remoteControl/status/changed", "params": {}}), flush=True)
+            print(json.dumps({"id": message["id"], "result": {"userAgent": "stub"}}), flush=True)
+        elif message.get("method") == "account/rateLimits/read":
+            if reply == "hang":
+                import time
+                time.sleep(60)
+            if reply == "close":
+                sys.exit(1)
+            print(json.dumps({"id": message["id"], **json.loads(reply)}), flush=True)
+    sys.exit(0)
 sys.exit(int(os.environ.get("STUB_EXEC_CODE", "0")))
 '''
 
@@ -327,6 +345,129 @@ def test_status_explains_why_codex_cannot_run(stub, lock, capsys):
     out = capsys.readouterr().out
     assert "Billing mode: api" in out and "Codex cannot run" in out and "codex login --with-api-key" in out
     assert "keyring" in out and "set CODEX_API_KEY" not in out
+
+
+# --usage
+
+NOW = 1_800_000_000
+HOUR = 3600
+
+
+def window(used, minutes=10080, hours=100.0):
+    return {"usedPercent": used, "windowDurationMins": minutes,
+            "resetsAt": None if hours is None else NOW + int(hours * HOUR)}
+
+
+def limits(primary=None, secondary=None, reached=None, **extra):
+    return {"rateLimits": {"primary": primary, "secondary": secondary, "rateLimitReachedType": reached}, **extra}
+
+
+@pytest.fixture
+def servers(monkeypatch):
+    """Record every process the guard starts with Popen, so a test can check that it ended."""
+    started = []
+
+    class Recorder(codex_guard.subprocess.Popen):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            started.append(self)
+    monkeypatch.setattr(codex_guard.subprocess, "Popen", Recorder)
+    return started
+
+
+@pytest.mark.parametrize("used, hours, runs, decision", [
+    (18, 100, 1, "ok"),
+    (72, 100, 1, "ok"),            # exactly 75% is not over the line
+    (73, 100, 1, "confirm"),
+    (66, 100, 3, "ok"),
+    (67, 100, 3, "confirm"),
+    (90, 24, 1, "ok"),             # exactly 24 hours is not more than 24 hours
+    (90, 24.01, 1, "confirm"),
+    (90, None, 1, "confirm"),
+    (18, None, 1, "ok"),
+    (99, 2, 5, "ok"),
+])
+def test_confirm_needs_high_weekly_use_and_a_distant_reset(used, hours, runs, decision):
+    report = codex_guard.usage_report(limits(window(5, 300, 2), window(used, hours=hours)), runs, NOW)
+    assert report[-1].startswith(f"Decision: {decision} - ")
+    assert f"about {used + 3 * runs}%" in report[-1]
+
+
+def test_windows_are_found_by_length_not_position():
+    report = codex_guard.usage_report(limits(window(80), window(5, 300, 2)), 1, NOW)
+    assert report[0].startswith("Weekly window: 80% used, 20% left, resets ")
+    assert report[1].startswith("5-hour window: 5% used, 95% left, resets ")
+    assert report[-1].startswith("Decision: confirm - ")
+    assert codex_guard.usage_report(limits(window(80)), 1, NOW)[-1].startswith("Decision: confirm - ")
+
+
+@pytest.mark.parametrize("result, reset", [
+    (limits(window(100, 300, 2), window(40)), "in 2.0 hours"),
+    (limits(window(100, 300, 2), window(100, hours=90)), "in 90.0 hours"),
+    (limits(window(5, 300, 2), window(100, hours=3)), "in 3.0 hours"),
+    (limits(window(100, 300, 2), window(100, hours=None)), "reset time unknown"),
+    (limits(window(5, 300, 2), window(40), reached="rate_limit_reached"), "reset time unknown"),
+    (limits(window(5, 300, 2), window(40), ordinaryUsageAllowed=False), "reset time unknown"),
+])
+def test_a_reached_limit_is_exhausted(result, reset):
+    last = codex_guard.usage_report(result, 1, NOW)[-1]
+    assert last.startswith("Decision: exhausted - ") and reset in last
+
+
+@pytest.mark.parametrize("result", [
+    {}, {"rateLimits": None}, limits(), limits(window(5, 300, 2)),
+    limits(window(5, 300, 2), {"windowDurationMins": 10080}),
+])
+def test_a_missing_weekly_window_is_unknown(result):
+    assert codex_guard.usage_report(result, 1, NOW)[-1].startswith("Decision: unknown - ")
+
+
+def test_usage_reads_the_limits_without_a_thread(stub, servers, monkeypatch, capsys):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-fake")
+    monkeypatch.setenv("STUB_USAGE", json.dumps({"result": limits(window(5, 300), window(70))}))
+    assert codex_guard.main(["--usage", "--runs", "2"]) == 0
+    login, server, *sent = stub()
+    assert login["argv"][:2] == ["login", "status"]
+    assert server["argv"] == ["app-server", *CHATGPT_ARGS] and server["env"] == {}
+    assert [m["sent"] for m in sent] == ["initialize", "initialized", "account/rateLimits/read"]
+    out = capsys.readouterr().out.splitlines()
+    assert out[0] == "Billing: ChatGPT plan"
+    assert "about 76% after 2 planned runs" in out[-1]
+    assert servers[-1].poll() is not None
+
+
+@pytest.mark.parametrize("reply, reason", [
+    (json.dumps({"error": {"code": -32603, "message": "backend down"}}), "backend down"),
+    ("close", "closed without an answer"),
+    ("hang", "no answer within 2 seconds"),
+])
+def test_unreadable_usage_is_unknown_and_leaves_no_process(stub, servers, monkeypatch, capsys, reply, reason):
+    if reply == "hang":
+        monkeypatch.setattr(codex_guard, "USAGE_TIMEOUT_SECONDS", 2)
+    monkeypatch.setenv("STUB_USAGE", reply)
+    assert codex_guard.main(["--usage"]) == 0
+    last = capsys.readouterr().out.splitlines()[-1]
+    assert last.startswith("Decision: unknown - ") and reason in last
+    assert servers[-1].poll() is not None
+
+
+def test_usage_makes_no_call_in_api_mode(stub, lock, capsys):
+    lock(API_LOCK)
+    assert codex_guard.main(["--usage"]) == 0
+    assert "Decision: not applicable" in capsys.readouterr().out
+    assert stub() == []
+
+
+def test_usage_refuses_another_sign_in_before_app_server_starts(stub, monkeypatch):
+    monkeypatch.setenv("STUB_LOGIN", "Not logged in")
+    assert codex_guard.main(["--usage"]) == codex_guard.REFUSED
+    assert [c["argv"][0] for c in stub()] == ["login"]
+
+
+@pytest.mark.parametrize("args", [["--runs"], ["--runs", "0"], ["--runs", "-1"], ["--runs", "x"], ["exec"]])
+def test_usage_refuses_other_arguments(stub, args):
+    assert codex_guard.main(["--usage", *args]) == codex_guard.REFUSED
+    assert stub() == []
 
 
 def test_codex_exit_code_passes_through(stub, monkeypatch):
