@@ -69,6 +69,26 @@ Use this check when preflight lacks a model slug or a run reports an unsupported
 
 Apply an authorized fix or give the user the exact command for their installation channel and explain why it is needed. Rerun preflight after the fix. If the requested model remains unavailable, show the supported slugs and ask which to use for the affected roles. Follow the existing billing and sign-in rules.
 
+## Usage check
+
+Run this before the first delegation of each task, so the plan fits what is left. `<n>` is the number of Codex runs you plan for the task, counting reviews and their reruns. Run it again before you exceed `<n>`. Use `python3` in bash.
+
+```powershell
+python '<skill-dir>/scripts/codex_guard.py' --usage --runs <n>
+```
+
+It prints percent used, percent left, and the reset time for the 5-hour and weekly windows, then one decision line. It starts no Codex session. Size the work to what is left in the 5-hour window: when little is left, prefer small runs, or wait if the reset is near.
+
+| Decision | Do this |
+|---|---|
+| `ok` | Delegate. |
+| `confirm` | Ask the user before using Codex. Give the weekly percent used, the estimate, the reset time, and the fallback you would use instead. A yes covers this task only. If the user declines, or nobody can answer, as in an unattended run, use the fallbacks for this task. |
+| `exhausted` | Codex is unavailable until the reset time. Use the fallbacks, and tell the user the reset time. |
+| `unknown` | Usage could not be read. Tell the user once per session and delegate as usual. |
+| `not applicable` | API billing has no plan windows. Delegate. |
+
+`confirm` means that estimated weekly use is over 75% and the weekly reset is more than 24 hours away, or its time is unknown. The estimate adds 3 points per planned run to the current use. That allowance is rough, because Codex does not report what a run will cost. The three values are constants at the top of `codex_guard.py`.
+
 ## Routing
 
 | Role | Agent | Use for | Fallback |
@@ -258,7 +278,7 @@ A prompt must not begin with `-`. Codex parses a leading `-nosubagents` as an un
 - Stopping a background task stops its shell, but `codex.exe` can keep running and keep editing the worktree. After you stop a run, find any leftover `codex exec` process and stop it before you start another run in the same worktree. In PowerShell: `Get-CimInstance Win32_Process -Filter "Name like 'codex%'" | Where-Object CommandLine -like '*exec*' | Select-Object ProcessId, CreationDate, CommandLine`. Match the start time and command line to your run, then `Stop-Process -Id <id>`. Never stop Codex processes you did not start, such as the Codex app's `app-server`.
 - On a non-zero exit, read the last 5 lines of the log.
   - For an unsupported model or `model_not_found`, follow [Model availability](#model-availability).
-  - A usage-limit error means Codex is unavailable until the reset time it states. Switch to the fallbacks until then.
+  - A usage-limit error can still happen after an `ok` [usage check](#usage-check), because the estimate is rough. Codex is unavailable until the reset time the error states. Switch to the fallbacks until then.
   - A sandbox startup error, such as `CreateProcessAsUserW failed: 5 (Access is denied.)` on Windows, means the Codex sandbox cannot run on this machine. Use the fallbacks for the rest of the session and tell the user once. Never retry without the sandbox.
 - A run that starts but reports that its sandbox blocked a command, such as a test runner, PowerShell, or `git`, is not a startup error. Keep using Codex, and run the blocked checks in the main thread. Seen on Windows 11 with Codex CLI 0.163.0 (2026-11-01).
 
@@ -318,4 +338,4 @@ Codex output is a lead, not a fact. Before acting on a claim, read only the cite
 
 ## Report
 
-End the task with one line that names the billing mode, the delegations that ran, the effort level of each, which ones wrote code, any partial runs and how each ended, any fallback used, and the merge status of each Codex branch.
+End the task with one line that names the billing mode, the weekly usage from the last usage check, the delegations that ran, the effort level of each, which ones wrote code, any partial runs and how each ended, any fallback used, and the merge status of each Codex branch.
