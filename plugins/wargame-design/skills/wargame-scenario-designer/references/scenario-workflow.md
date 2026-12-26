@@ -33,9 +33,9 @@ Gather the information needed to design the scenario. Determine:
 
 **Do not interrogate the user.** Most users will provide only 2-4 of these details upfront. Handle missing information as follows:
 
-- **Infer reasonable defaults** from what the user did provide. If they name a WWII platoon game, assume 6'x4' table, 2 players, 2-3 hours, platoon-scale forces.
-- **State your assumptions explicitly** so the user can correct them: "I'm assuming a 6'x4' table and approximately 2.5 hours of play time - let me know if that's different."
-- **Ask only for critical missing information** that you cannot reasonably infer - typically the rules system (if ambiguous) and available miniatures (if designing for a specific collection).
+- **Infer reasonable defaults** from what the user did provide. If they name a WWII platoon game, assume 2 players and 2-3 hours.
+- **State your assumptions explicitly** so the user can correct them: "I'm assuming 2 players and approximately 2.5 hours of play time - let me know if that's different."
+- **Ask only for critical missing information** that you cannot reasonably infer - typically the rules system (if ambiguous), table dimensions, figure scale, unit level, and available miniatures (if designing for a specific collection).
 - **Never ask more than 3 questions at once.**
 
 ### Phase 2: Design Framework
