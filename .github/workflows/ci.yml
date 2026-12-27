@@ -32,7 +32,7 @@ jobs:
           python -m pip install --quiet pytest
           python -m pytest -q -p no:cacheprovider plugins/agent-workflow/skills/claude-subagent-orchestration/scripts/tests
       - name: Test map presentation validator
-        run: python -m unittest discover -s plugins/wargame-design/skills/wargame-scenario-map-making/assets/v32 -p test_presentation.py
+        run: python -m unittest discover -s plugins/wargame-design/skills/wargame-scenario-map-making/assets/v32 -p "test_*.py"
       - name: Test Brigade Fire and Fury rules (invented tables)
         shell: pwsh
         working-directory: plugins/fire-and-fury/skills/brigade-fire-and-fury-random-army-generation

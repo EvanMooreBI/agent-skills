@@ -51,6 +51,8 @@ For historical scenarios, name real units, commanders, dates, and locations. For
 
 Map artwork and all labels, north arrows, symbols, frame and measurement logic follow the V32 map standard in the `wargame-scenario-map-making` skill, across systems and seasons. Keep native scenario rules and geography separate from presentation.
 
+Make the map as large as its page allows, without stretching it. Follow "Map Size on the Page" in that skill.
+
 If the AI tool supports image generation or simple sketching, include a **top-down sketch of the game table** showing:
 - Table outline with dimensions
 - External right-margin north arrow preserving actual north
@@ -60,25 +62,27 @@ If the AI tool supports image generation or simple sketching, include a **top-do
 - Entry points for reserves/reinforcements
 - Key reference points (labeled A, B, C or named landmarks)
 
-If image generation is not available, fall back on a detailed text description precise enough to set up the table from description alone. All terrain positions and deployment zones MUST use **inch measurements** from table edges.
+If image generation is not available, fall back on a detailed text description precise enough to set up the table from description alone. All terrain positions and deployment zones MUST use **measurements with the inch mark** from table edges, such as 12".
 
 ### Format
 
 1. **Table dimensions and orientation** — State dimensions (e.g., 6' x 4' / 72" x 48") and which edge is North. All subsequent directions reference this.
-2. **Optional prose sectors** — Maps use V32 faint 12-inch grid lines and complete bottom/left rulers. Use broad named sectors only to help setup prose, without adding a labeled tactical grid or smaller subdivisions. Prose sectors may use:
+2. **Optional prose sectors** — Maps use V32 faint 12" grid lines and complete bottom/left rulers. Use broad named sectors only to help setup prose, without adding a labeled tactical grid or smaller subdivisions. Prose sectors may use:
    - Quadrants: NW, NE, SW, SE
    - Sixths: numbered 1-6 or named
    - Compass sectors: "the northern third," "the eastern half"
-3. **Terrain feature list** — Every terrain piece MUST include: position in inches from table edges, approximate dimensions in inches, and gameplay-relevant attributes. "A woods 24" from the NE edge" is NOT sufficient.
+3. **Terrain feature list** — Every terrain piece MUST include: measured position from table edges, approximate dimensions with the inch mark, and gameplay-relevant attributes. "A woods 24" from the NE edge" is NOT sufficient.
 
 ```
 **[Feature Name]** — [Terrain type] ([attributes]). Located [X]" from [edge], [Y]" from [edge].
 Approximately [W]" x [D]". Game effect: [movement, LOS, cover specifics].
 ```
 
+Positions and sizes are even whole numbers, as [Even setup distances](SKILL.md#even-setup-distances) requires.
+
 **Examples:**
-- **Stone Farmhouse** — Building (stone, hard cover). Located 24" from the southern edge, 18" from the western edge. Approximately 4" x 3". Blocks LOS, holds one squad.
-- **Dense Woods** — Woods (tall — blocks LOS, can only see 2" into terrain). Located 16" from the northern edge, centered on the table. Approximately 10" x 8".
+- **Stone Farmhouse** — Building (stone, hard cover). Located 24" from the southern edge, 18" from the western edge. Approximately 4" x 4". Blocks LOS, holds one squad.
+- **Dense Woods** — Woods (tall — blocks LOS, can only see 2" into terrain). Located 16" from the northern edge, centered on the table. Approximately 12" x 8".
 - **Wheat Field** — Crops (tall — blocks LOS for infantry, vehicles can see over). Located 36" from the southern edge, 24" from the western edge. Approximately 6" x 8".
 
 4. **[OPTIONAL] Terrain substitutions** — Suggest alternatives for pieces the user may not own.
@@ -87,7 +91,7 @@ Approximately [W]" x [D]". Game effect: [movement, LOS, cover specifics].
 
 - **Declare which table edge is North first** — before any terrain description. Every directional reference depends on this. Without it, the scenario is ambiguous.
 - Use compass directions consistently (not "left" or "right")
-- **All measurements in inches** from table edges: "12" from the southern edge", not "about a third of the way up"
+- **All measurements use the inch mark**, never the word "inches", and start from table edges: "12" from the southern edge", not "about a third of the way up"
 - Describe linear features by endpoints with measurements: "A stone wall runs east-west from 18" to 36" from the western edge, along the 30" line from the southern edge"
 - For dense terrain, describe the overall character first, then individual features
 
@@ -162,11 +166,11 @@ For non-player forces, specify the AI activation system they use and any behavio
 
 ## 5. Deployment
 
-Deployment zones MUST be detailed with precise measurements and any restrictions or additional rules.
+Deployment zones MUST be detailed with precise measurements and any restrictions or additional rules. Zone sizes, edge distances and entry points are even whole numbers that match the map, as [Even setup distances](SKILL.md#even-setup-distances) requires.
 
 - **Deployment order** — Which side deploys first? Simultaneous? Hidden?
 - **Deployment zones** — Each zone must specify:
-  - **Boundaries in inches** from table edges (e.g., "within 12" of the southern table edge" or "in the NE table quarter, at least 8" from both centerlines")
+  - **Boundaries measured** from table edges (e.g., "within 12" of the southern table edge" or "in the NE table quarter, at least 8" from both centerlines")
   - **Dimensions** of the zone (e.g., "a 24" x 12" strip along the northern edge")
   - **Restrictions** on what can deploy there (e.g., "infantry and gun teams only; no vehicles", "up to 60% of force")
   - **Starting status** of deployed units (e.g., "all infantry start in foxholes", "vehicles start with engines off")
