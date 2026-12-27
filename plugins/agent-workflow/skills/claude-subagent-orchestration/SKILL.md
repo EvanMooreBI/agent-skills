@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code with the Codex CLI and Python 3, in a git repository. Codex is billed to a ChatGPT plan, or to an OpenAI API key when an administrator locks the computer to API billing. Commands are given for PowerShell and bash. Tested only on Windows 11 with Codex CLI 0.163.0.
 metadata:
   author: EvanMooreBI
-  version: "1.7.0"
+  version: "1.7.1"
 ---
 # Subagent Orchestration
 
@@ -225,7 +225,7 @@ Never do any of these:
 - Read, print, or copy an API key from the environment, `~/.codex/auth.json`, or the system keyring.
 - Run `codex login`, or start Codex without the wrapper.
 
-The optional Claude Code hook in `scripts/codex_billing_guard_hook.py` reads command text. When it looks for a Codex start, it skips only text it can prove is not run: a quoted `-m` message to plain `git commit`, `git tag`, or `git notes add`, a quoted `python -c` program, and the body of a heredoc with a quoted delimiter, such as `<<'MSG'`, that one of those git commands, `python -`, `cat`, or `tee` reads on a line with no pipe, list, or substitution. A Python program that can start a process or run code it builds, such as one that imports `os` or `subprocess`, is still read, and so is a heredoc inside a group, subshell, or loop. So `git commit -F - <<'MSG'` and `python - <<'EOF'` pass when the text mentions Codex. Once it meets an escape, a comment, `$(...)`, or a here-string, it reads the rest of the command, so other text that mentions Codex after a separator is still blocked; pass that text in a file. It also blocks `codex --help` followed by a redirect. A plain `codex --version` passes.
+The optional Claude Code hook in `scripts/codex_billing_guard_hook.py` reads command text. It finds a Codex start after assignments, redirections, and launchers such as `env` or `cmd /c`, in a string passed to another shell, and through a variable set in the same command. `scripts/tests/command_grid.py` lists every form it must find. When it looks for a Codex start, it skips only text it can prove is not run: a quoted `-m` message to plain `git commit`, `git tag`, or `git notes add`, a quoted `python -c` program, a quoted argument to a search command such as `rg`, `grep`, or `Select-String`, and the body of a heredoc with a quoted delimiter, such as `<<'MSG'`, that one of those git commands, `python -`, `cat`, or `tee` reads on a line with no pipe, list, or substitution. A Python program that can start a process or run code it builds, such as one that imports `os` or `subprocess`, is still read, and so is a heredoc inside a group, subshell, or loop. So `git commit -F - <<'MSG'` and `python - <<'EOF'` pass when the text mentions Codex. Once it meets an escape, a comment, `$(...)`, or a here-string, it reads the rest of the command, so other text that mentions Codex after a separator is still blocked; pass that text in a file. It also blocks `codex --help` followed by a redirect. A plain `codex --version` passes.
 
 The setup steps for each mode, and their limits, are in [references/billing.md](references/billing.md).
 
