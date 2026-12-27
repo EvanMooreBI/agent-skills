@@ -1,0 +1,26 @@
+{
+  "name": "margin-zones-objective-key",
+  "deployment": {
+    "color": "#33322c",
+    "text_pt": 7,
+    "line_pt": 0.6,
+    "row_offset_mm": 3,
+    "row_spacing_mm": 5.4,
+    "end_bar_mm": 2.2,
+    "arrowhead_mm": [1.4, 1.0],
+    "extension_line_pt": 0.45,
+    "extension_edge_color": "#d8cfa6",
+    "extension_edge_pt": 1.3,
+    "extension_edge_opacity": 0.8
+  },
+  "objective": {
+    "star_color": "#ffe23d",
+    "key_text_color": "#000000",
+    "key_text_pt": 8,
+    "key_baseline_below_ruler_numbers_mm": 6.7,
+    "key_item_gap_mm": 12,
+    "distances_on_battlefield": false,
+    "guide_lines": false
+  },
+  "dashed_lines": "terrain-only"
+}

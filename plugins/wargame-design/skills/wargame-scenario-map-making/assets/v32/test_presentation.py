@@ -5,6 +5,8 @@ import unittest
 
 from validate_presentation import PRESET, validate_source
 
+MARKING_STYLE = PRESET.with_name('marking-style.json')
+
 
 class V32PresentationTests(unittest.TestCase):
     def setUp(self):
@@ -51,6 +53,10 @@ class V32PresentationTests(unittest.TestCase):
         self.assertEqual(validate_source(self.source), [])
         self.assertEqual(self.source, before)
 
+    def test_preset_names_the_marking_style_file(self):
+        style = json.loads(MARKING_STYLE.read_text(encoding='utf-8'))
+        self.assertEqual(self.preset['setup_markings'], style['name'])
+
     def test_every_omitted_setting_is_rejected(self):
         for key in self.preset:
             with self.subTest(key=key):
@@ -69,7 +75,7 @@ class V32PresentationTests(unittest.TestCase):
         self.assertTrue(validate_source({}))
         self.assertTrue(validate_source({'presentation': []}))
         for key, value in [('objective_guide_style', 'Semibold'),
-                           ('text_shadow', 'strong'), ('italic_text', 'shadow-only')]:
+                           ('text_shadow', 'strong'), ('offset_arrow_clearance_mm', 2), ('italic_text', 'shadow-only')]:
             with self.subTest(key=key):
                 source = copy.deepcopy(self.source)
                 source['presentation'][key] = value
@@ -85,7 +91,7 @@ class V32PresentationTests(unittest.TestCase):
         self.source['presentation']['font_files'] = {'regular': ''}
         self.assertTrue(validate_source(self.source))
         self.source['presentation'].pop('font_files')
-        self.source['presentation']['offset_arrow_clearance_mm'] = True
+        self.source['presentation']['finished_linear_artwork_mm'] = True
         self.assertTrue(validate_source(self.source))
 
 
