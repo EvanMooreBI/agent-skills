@@ -4,11 +4,16 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
 
 HOOK = Path(__file__).resolve().parent.parent / "codex_billing_guard_hook.py"
+sys.path[:0] = [str(HOOK.parent), str(Path(__file__).resolve().parent)]
+import codex_billing_guard_hook as guard  # noqa: E402
+import command_grid  # noqa: E402
+import command_starts  # noqa: E402
 
 
 def run_hook(event: dict) -> subprocess.CompletedProcess:
@@ -27,6 +32,21 @@ BLOCKED_COMMANDS = [
     "codex review --base main",
     "codex",
     "cd repo && codex exec hello",
+    "cd x&codex exec hello",
+    "cd x&&codex exec hello",
+    "cd x&C:/tools/codex.exe exec hello",
+    "cd x&'C:\\npm\\codex.cmd' exec hello",
+    "curl http://localhost/?a=1&codex exec hello",
+    "bash -c 'cd x&codex'",
+    "bash -c '\"codex\"'",
+    "Start-Process cmd -ArgumentList '/c','codex','exec','hi'",
+    "rg -n 'a|b' . ; codex exec hi",
+    "rg --pre 'a|codex exec' x",
+    "try { sls x a.md } finally { bash -c 'cd x; codex exec hi' }",
+    "git grep --open-files-in-pager='true; codex exec hi' x",
+    "rg x $(bash -c 'codex exec hi')",
+    "bash -c 'codex\\\n exec hi'",
+    "& 'C:\\R&D\\npm\\codex.cmd' exec hello",
     "& 'C:\\npm\\node_modules\\@openai\\codex\\bin\\codex.exe' exec hello",
     "C:/tools/codex.exe exec hello",
     "& 'C:\\Program Files\\Codex\\codex.exe' exec hello",
@@ -70,6 +90,47 @@ BLOCKED_COMMANDS = [
     "Set-Content C:/ProgramData/OpenAI/Codex/requirements.toml 'allowed_login_methods = [\"api\"]'",
 ]
 
+SECRET_AND_FILE_BLOCKED = [
+    "if true; then OPENAI_API_KEY=x python run.py; fi",
+    "FOO='a b' OPENAI_API_KEY=x python run.py",
+    "bash -c 'OPENAI_API_KEY=x python run.py'",
+    "env -i OPENAI_API_KEY=x python run.py",
+    "declare -x OPENAI_API_KEY=x",
+    "read -rs OPENAI_API_KEY",
+    "cmd /c \"set OPENAI_API_KEY=x\"",
+    "cmd /c 'set \"OPENAI_API_KEY=x\"'",
+    "${env:OPENAI_API_KEY} = 'x'",
+    "$env:OPENAI_API_KEY ??= 'x'",
+    "setx.exe /M OPENAI_API_KEY x",
+    "si env:OPENAI_API_KEY x",
+    "New-Item -Path Env: -Name OPENAI_API_KEY -Value x",
+    "Set-ItemProperty HKCU:\\Environment -Name OPENAI_API_KEY -Value x",
+    "reg add HKCU\\Environment /v OPENAI_API_KEY /d x",
+    "cd ~/.codex && rm auth.json",
+    "Remove-Item (Join-Path $HOME '.codex' 'auth.json')",
+    "rm \"$CODEX_HOME/auth.json\"",
+    "ri ~/.codex/auth.json",
+    "truncate -s 0 ~/.codex/auth.json",
+    "sed -E -i s/a/b/ ~/.codex/auth.json",
+    "ln -sf /tmp/a ~/.codex/auth.json",
+    "Remove-Item (Join-Path $env:ProgramData 'OpenAI\\Codex\\requirements.toml')",
+    "sudo tee /etc/codex/requirements.toml < x",
+    "python -c \"open('/home/me/.codex/auth.json', 'w')\"",
+]
+
+SECRET_AND_FILE_ALLOWED = [
+    "echo $OPENAI_API_KEY | wc -c",
+    "[ -z \"$OPENAI_API_KEY\" ] && echo unset",
+    "if ($env:OPENAI_API_KEY -eq 'x') { 1 }",
+    "unset OPENAI_API_KEY",
+    "env -u OPENAI_API_KEY python run.py",
+    "rg \"OPENAI_API_KEY=\" docs",
+    "ls -l ~/.codex/auth.json",
+    "Test-Path ~/.codex/auth.json",
+    "cat /etc/codex/requirements.toml",
+    "rm ~/.codex/old.log",
+]
+
 ALLOWED_COMMANDS = [
     "codex login status",
     "codex --version",
@@ -91,6 +152,17 @@ ALLOWED_COMMANDS = [
     "git log -S 'OPENAI_API_KEY=' --oneline",
     "pwsh -File scripts/codex/Set-CodexChatGptOnly.ps1 -Check",
     "ls ~/.codex",
+    "cd x&codex --version",
+    "bash -c 'codex --version'",
+    "x=$(codex --version)",
+    "npx --package @openai/codex -- codex --version",
+    "npm exec --package @openai/codex -- codex --version",
+    "npx --yes --package=@openai/codex codex --version",
+    "$cmd = Get-Command codex; if ($cmd) { & $cmd --version }",
+    "codex --version\r\nWrite-Host ok",
+    "ls 'C:\\R&D\\codex'",
+    "curl \"http://localhost/?a=1&codex=2\"",
+    "echo hi 2>&1",
     "git commit -q -m 'feat(codex): pin the sign-in'",
     "git commit -q -m 'fix(codex)!: drop the setting file'",
     "python skills/claude/claude-subagent-orchestration/scripts/codex_guard.py --status",
@@ -98,6 +170,16 @@ ALLOWED_COMMANDS = [
 
 # Bash tool: text a shell runs as commands still counts.
 BASH_BLOCKED = [
+    "codex\\\n exec hi",
+    "cod\\\nex exec hi",
+    # A comment or an escaped backslash ends its line, but later lines still join.
+    "ls # note \\\ncod\\\nex exec hi",
+    "ls # note\\\ncod\\\nex exec hi",
+    "echo a\\\\\ncod\\\nex exec hi",
+    # A quoted command that ends like a path does not hide the start inside it.
+    "bash -c 'codex exec hi; ls /x/codex' --version",
+    "bash -c 'codex exec hi /x/codex' --version",
+    "\"/c/R&D/npm/codex\" exec hi",
     "bash <<'EOF'\ncodex exec hi\nEOF",
     "cat <<EOF | sh\ncodex exec hi\nEOF",
     "codex exec - <<'P'\nhi\nP",
@@ -190,6 +272,57 @@ PS_ALLOWED = [
 ]
 
 
+@pytest.mark.parametrize("command", SECRET_AND_FILE_BLOCKED)
+def test_blocks_keys_and_sign_in_files(command):
+    assert guard.check_command(command, "PowerShell") and guard.check_command(command, "Bash"), command
+
+
+@pytest.mark.parametrize("command", SECRET_AND_FILE_ALLOWED)
+def test_allows_reading_keys_and_sign_in_files(command):
+    assert not guard.check_command(command, "PowerShell") and not guard.check_command(command, "Bash"), command
+
+
+@pytest.mark.parametrize("shell", ["Bash", "PowerShell"])
+def test_every_way_to_start_codex_is_blocked(shell):
+    missed = [c for c in command_grid.starts(shell, "codex", "exec hi") if not guard.check_command(c, shell)]
+    assert not missed, missed[:20]
+
+
+@pytest.mark.parametrize("shell", ["Bash", "PowerShell"])
+def test_mentions_of_codex_are_allowed(shell):
+    blocked = [c for c in command_grid.mentions(shell, "codex", "exec hi") if guard.check_command(c, shell)]
+    assert not blocked, blocked
+
+
+@pytest.mark.parametrize("tool", command_starts.SHELL_TOOLS)
+def test_every_tool_that_runs_commands_is_checked(tool):
+    assert run_hook(shell("codex exec hello", tool=tool)).returncode == 2
+    assert run_hook(shell("git status", tool=tool)).returncode == 0
+    assert tool in (HOOK.parents[1] / "references" / "billing.md").read_text(encoding="utf-8")
+
+
+def test_text_that_is_not_ascii():
+    event = json.dumps(shell("git commit -m 'M\u0101ori \u014d'", tool="Bash"), ensure_ascii=False).encode("utf-8")
+    assert subprocess.run([sys.executable, str(HOOK)], input=event, capture_output=True, timeout=30).returncode == 0
+
+
+def test_long_words_and_file_lists():
+    assert guard.check_command("FOO=" + "x" * 3000 + " codex exec hi", "Bash")
+    assert guard.check_command("/" + "x/" * 1500 + "codex exec hi", "Bash")
+    started = time.monotonic()
+    files = " ".join(f"docs/{i}.md" for i in range(5000))
+    assert not guard.check_command(f"git commit {files} \"docs/codex guide.md\" -m \"Update docs\"", "Bash")
+    assert time.monotonic() - started < 5
+
+
+def test_repeated_text_is_checked_quickly():
+    for unit in ("a,", "codex ", "Start-Process x -ArgumentList a,b,c,", "sudo -u ", "[a]", "$abc", "bash -c ", "FOO=1 ", "$x, ", "@{a=1; ", "' ", "\\\n"):
+        started = time.monotonic()
+        for shell_name in ("Bash", "PowerShell"):
+            guard.check_command("Start-Process x " + unit * 500 + "; codex.x", shell_name)
+        assert time.monotonic() - started < 5, unit
+
+
 @pytest.mark.parametrize("command", BLOCKED_COMMANDS)
 def test_blocks(command):
     result = run_hook(shell(command))
@@ -231,6 +364,16 @@ def test_bash_tool_is_checked_too():
 ])
 def test_blocks_file_edits(event):
     assert run_hook(event).returncode == 2
+
+
+def test_file_system_tool():
+    path = "C:\\Users\\me\\.codex\\auth.json"
+    event = {"tool_name": "mcp__Windows-MCP__FileSystem", "tool_input": {"mode": "delete", "path": path}}
+    assert run_hook(event).returncode == 2
+    event["tool_input"] = {"mode": "copy", "path": "x.json", "destination": path}
+    assert run_hook(event).returncode == 2
+    event["tool_input"] = {"mode": "read", "path": path}
+    assert run_hook(event).returncode == 0
 
 
 def test_allows_ordinary_edits_and_other_tools():
