@@ -98,6 +98,17 @@ Ask the same way when a table side is an odd number, because a distance can't th
 
 The map and the written scenario give the same setup distances, measured from the same edges. Before delivery, and again after any change, list the map's setup distances and compare that list with the map labels and the scenario text. For a map with a JSON source, the `wargame-scenario-map-making` skill has a check that lists the zone, entry, objective and control radius distances and reports odd ones. Add terrain positions and sizes that the map or text prints to that list by hand. Without a JSON source, make the whole list by hand.
 
+## Unit labels
+
+The final scenario PDF ends with printable unit labels for every formation in the OOB, optional ones included.
+
+1. Generate the labels from the final OOB with the skill for the rules system, such as `brigade-fire-and-fury-random-army-generation` or `reg-fire-and-fury-random-army-generation`. Generate them again after any change to the OOB.
+2. Add the label pages after the last scenario page. Keep their original size and layout, because scaling makes the labels the wrong size for the stands.
+3. Compare the label names and ratings with the OOB.
+4. Tell the user to print the label pages at actual size, not fit to page.
+
+If no label skill covers the system, or it cannot run, tell the user that the PDF has no labels and why. Leave the labels out only then, or when the user asks.
+
 ## Non-Negotiables
 
 - Victory conditions must be objective-based, not only elimination-based.
@@ -106,6 +117,7 @@ The map and the written scenario give the same setup distances, measured from th
 - Provide meaningful tactical choices for both sides. If the mission requires a single approach or chokepoint, provide feasible choices in timing, support, reserves, or objectives.
 - Write every tabletop distance and dimension as a numeral with the inch mark, such as 12", 24", or 6" × 8". Never write "inch" or "inches" in a wargame document. Weapon names keep their proper form, such as 3-inch Ordnance Rifle, and overall table size may be given in feet.
 - Every setup distance is an even whole number, as Even setup distances describes. Only the user can accept an odd one.
+- End the final scenario PDF with the printable unit labels, as Unit labels describes.
 - OOBs must name specific equipment at the right scale.
 - Use no more than 3 special rules unless the user explicitly requests complexity.
 - Do not override a rules system's native deployment or turn-ending mechanics.
