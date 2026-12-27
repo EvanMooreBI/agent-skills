@@ -94,7 +94,7 @@ If `/etc/codex/requirements.toml` already holds other settings, add or change th
 |---|---|---|
 | The lock file | Codex refuses the other sign-in method, for every Codex app and command on the computer | Without a lock, your own Codex use in a terminal is not restricted |
 | The wrapper | Removes stray API keys, pins the sign-in, refuses risky options, checks that an `api` lock is owned by an administrator, and prints who pays | Codex started some other way |
-| The optional Claude Code hook | Blocks Claude from starting Codex without the wrapper, setting an API key, running `codex login`, or changing the lock or Codex's sign-in file | It reads command text only, so it does not see a script that starts Codex or writes those files itself. It skips only commit messages, `python -c` programs, and quoted-delimiter heredocs that `git`, `python`, `cat`, or `tee` reads, so it misses a script written that way and run later. Other text that mentions Codex after a separator is still blocked; pass it in a file |
+| The optional Claude Code hook | Blocks Claude from starting Codex without the wrapper, setting an API key, running `codex login`, or changing the lock or Codex's sign-in file | It reads command text only, so it does not see a script that starts Codex or writes those files itself, an alias, or a name that is encoded or built from pieces. It checks only the tools in its `matcher`. If another tool can run commands on your computer, such as one from an MCP server, add it to `SHELL_TOOLS` in `scripts/command_starts.py` and to the `matcher`. It skips only commit messages, `python -c` programs, quoted search patterns, and quoted-delimiter heredocs that `git`, `python`, `cat`, or `tee` reads, so it misses a script written that way and run later. Other text that mentions Codex after a separator is still blocked; pass it in a file |
 | OpenAI's hard spend limit | Stops API requests at your monthly cap | ChatGPT plan usage, which your plan's own limits cover |
 
 The guards exist because of two Codex behaviors:
@@ -109,7 +109,7 @@ To turn on the hook, add this to `~/.claude/settings.json`, with the full path t
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit",
+        "matcher": "Bash|PowerShell|Monitor|mcp__Windows-MCP__PowerShell|mcp__terminal__run_in_terminal|Write|Edit|MultiEdit|NotebookEdit|mcp__Windows-MCP__FileSystem",
         "hooks": [
           { "type": "command", "command": "python", "args": ["<skill folder>/scripts/codex_billing_guard_hook.py"] }
         ]
