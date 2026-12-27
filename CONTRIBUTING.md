@@ -48,7 +48,7 @@ python -m pip install pyyaml
 python tools/validate_repo.py
 python -m unittest discover -s tools/tests
 python -m unittest discover -s plugins/agent-workflow/skills/codex-plan-files/scripts
-python -m unittest discover -s plugins/wargame-design/skills/wargame-scenario-map-making/assets/v32 -p test_presentation.py
+python -m unittest discover -s plugins/wargame-design/skills/wargame-scenario-map-making/assets/v32 -p "test_*.py"
 pwsh ./scripts/Build-SkillZips.ps1 -Target repo
 claude plugin validate .
 ```

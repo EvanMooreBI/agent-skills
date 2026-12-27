@@ -78,12 +78,34 @@ Use these primary examples when relevant:
 
 If no matching system or period exists, use `scenario-output-template.md`.
 
+## Even setup distances
+
+Make every setup distance an even whole number, such as 20" or 32". A setup distance is any distance a player measures to place something or to check an objective:
+
+- the width and depth of a deployment zone, and its distance from a table edge
+- an entry point or entry frontage
+- an objective's distance from a table edge, and its control radius
+- the position or size of a terrain feature, where the scenario or map prints one
+
+Design the layout itself on even numbers. Never round a label while the item sits somewhere else. Distances from the core rules, such as movement, weapon range and visibility, keep their own numbers.
+
+Sometimes an even number would make the layout strange, for example where a zone follows a curving river or stops at impassable terrain. Stop and ask the user before you finish the map:
+
+1. How should the zone, or other item, be defined?
+2. Is an odd number acceptable here?
+
+Ask the same way when a table side is an odd number, because a distance can't then be even from both opposite edges. Never decide this alone. If the user is not available, mark the item as unresolved and do not call the map finished.
+
+The map and the written scenario give the same setup distances, measured from the same edges. Before delivery, and again after any change, list the map's setup distances and compare that list with the map labels and the scenario text. For a map with a JSON source, the `wargame-scenario-map-making` skill has a check that lists the zone, entry, objective and control radius distances and reports odd ones. Add terrain positions and sizes that the map or text prints to that list by hand. Without a JSON source, make the whole list by hand.
+
 ## Non-Negotiables
 
 - Victory conditions must be objective-based, not only elimination-based.
 - The historically losing side must have a viable path to victory.
 - For Brigade Fire and Fury 2nd Edition, follow the reference's map-complete/map-pending acceptance; do not invent text-only geometry while its map is pending. Other systems retain text-only setup with orientation, measurements and game effects.
 - Provide meaningful tactical choices for both sides. If the mission requires a single approach or chokepoint, provide feasible choices in timing, support, reserves, or objectives.
+- Write every tabletop distance and dimension as a numeral with the inch mark, such as 12", 24", or 6" × 8". Never write "inch" or "inches" in a wargame document. Weapon names keep their proper form, such as 3-inch Ordnance Rifle, and overall table size may be given in feet.
+- Every setup distance is an even whole number, as Even setup distances describes. Only the user can accept an odd one.
 - OOBs must name specific equipment at the right scale.
 - Use no more than 3 special rules unless the user explicitly requests complexity.
 - Do not override a rules system's native deployment or turn-ending mechanics.

@@ -15,9 +15,9 @@ Use the full name **Brigade Fire and Fury 2nd Edition**, never its shorthand. Ca
 
 Default section order: Scale; The scenario; Terrain; Setup; Deployment; Reinforcements; Game length; Union order of battle; Confederate order of battle; Stands required; Victory conditions; Objective control; Rating and artillery notes; Sources. Match a supplied example's typography and retained sections. Never add a Project References section. Sources is the historical bibliography and must remain distinct from internal authoring references.
 
-For a new player document with a finished map, use a single-column title page, a dedicated map page, then two columns with 11-point body text unless a supplied format governs. Use Feature and Effect for the terrain table. Put any map-reading note needed during play in one of those cells. Keep table-edge measurements in deployment, arrival, and objective text. Start Victory conditions on a new page when using this layout.
+For a new player document with a finished map, set the scenario title and subtitle across the full page width and all other text in two columns with 11-point body text, starting on the first page, unless a supplied format governs. Give the map its own page, as large as the page allows without stretching it, as the `wargame-scenario-map-making` skill describes. Use Feature and Effect for the terrain table. Put any map-reading note needed during play in one of those cells. Keep table-edge measurements in deployment, arrival, and objective text. Start Victory conditions on a new page when using this layout.
 
-Use feet for overall table dimensions, such as **8 × 5 feet**. Use inches for supported on-table distances and dimensions. Use bold sentence lead-ins for explanatory paragraphs, such as **Union cavalry.** or **Greater Losses Victory Condition.** Bold only the subject and its terminal period, not the entire paragraph.
+Use feet for overall table dimensions, such as **8 × 5 feet**. Write supported on-table distances and dimensions with the inch mark, such as **24"** or **6" × 8"**, never the word "inches". Setup distances follow [Even setup distances](../SKILL.md#even-setup-distances). Use bold sentence lead-ins for explanatory paragraphs, such as **Union cavalry.** or **Greater Losses Victory Condition.** Bold only the subject and its terminal period, not the entire paragraph.
 
 Use this playing-time sentence with the scenario's values:
 
@@ -31,7 +31,7 @@ When the scenario is unplaytested, put the following in an **actual repeating do
 
 Determine whether an accepted, completed map exists before finalizing Terrain or any map-dependent deployment, entry, orientation, objective-location, or contact-timing detail.
 
-- **Map complete:** derive feature sizes, deployment areas and entries from that map. Each table-edge location or entry measurement names the table edge, starting reference and measuring direction. For example, an entry can be on the north edge, measured 30 inches eastward from the northwest corner, toward the center. Use named features and edge-based prose; never raw x/y coordinates or an invented coordinate grid. Verify that the wording matches the map and its sources.
+- **Map complete:** derive feature sizes, deployment areas and entries from that map. Each table-edge location or entry measurement names the table edge, starting reference and measuring direction. For example, an entry can be on the north edge, measured 30" eastward from the northwest corner, toward the center. Use named features and edge-based prose; never raw x/y coordinates or an invented coordinate grid. Verify that the wording matches the map and its sources.
 - **Map pending:** leave exact geometry for the map-making agent. Do not create a map or substitute an invented measured battlefield. Give only source-supported relative relationships needed to understand the scenario. Label counterfactual approaches as scenario intentions. Retain table dimensions and non-spatial rules. Do not assert a table compass orientation, precise entry sector, separation, objective spacing, or movement/contact timing that depends on an unfinished map.
 - Record a separate map-agent handoff in the task's planning/research artifact, outside the player document. Include source links and relevant pages/passages, supported relationships, deliberate counterfactuals and unresolved placement questions. Preserve the player's Sources bibliography. Do not reintroduce map details the user removed.
 
@@ -79,9 +79,9 @@ Preserve this user-approved template's wording and formatting. **Greater Casualt
 
 ### Objective control
 
-Use the following template, substituting the starting control, last player side and control radius. Preserve explicitly approved scenario variations. Check timing against that scenario's turn order. Do not add a geometry-dependent claim that control areas do not overlap unless a completed map establishes it.
+Use the following template, substituting the starting control, last player side and control radius. The control radius is a setup distance, so it must be an even number, as [Even setup distances](../SKILL.md#even-setup-distances) requires. Preserve explicitly approved scenario variations. Check timing against that scenario's turn order. Do not add a geometry-dependent claim that control areas do not overlap unless a completed map establishes it.
 
-{State which side controls each objective at setup, or say that all start neutral.} Check control after the {last player side} player turn, when both sides have completed the turn. A brigade qualifies if it is not broken and at least one complete troop stand lies wholly within {control radius} inches of the objective point.
+{State which side controls each objective at setup, or say that all start neutral.} Check control after the {last player side} player turn, when both sides have completed the turn. A brigade qualifies if it is not broken and at least one complete troop stand lies wholly within {control radius}" of the objective point.
 
 Infantry and both mounted and dismounted cavalry qualify. A horseholder marker alone does not. Artillery and leaders cannot capture or contest. Disorder does not prevent an otherwise eligible brigade from doing so.
 

@@ -1,5 +1,5 @@
 {
-  "offset_arrow_clearance_mm": 2,
+  "setup_markings": "margin-zones-objective-key",
   "frame": "compact-white",
   "typography": "feature-labels-v18",
   "annotation_placement": "dynamic",
