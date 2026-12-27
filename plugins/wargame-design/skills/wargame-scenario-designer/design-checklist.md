@@ -97,6 +97,7 @@ Apply only to that system:
 - [ ] Background narrative is vivid but under 4 paragraphs
 - [ ] Player briefings are written from the player's perspective (2nd or 1st person)
 - [ ] Every tabletop distance uses the inch mark (12", 24"). A search finds no "inch" or "inches" except in weapon names such as 3-inch Ordnance Rifle.
+- [ ] The final PDF ends with the unit labels at their original size, and they match the OOB. Otherwise the user knows why it has none.
 - [ ] Terrain description is clear enough to set up without a visual map
 - [ ] All scenario-specific stats and modifiers are provided (no rulebook lookup required for scenario elements)
 - [ ] Estimated play time is realistic for the scenario scope and scale
