@@ -24,9 +24,10 @@ Apply to Brigade Fire and Fury 2nd Edition and Regimental Fire and Fury:
 
 Apply only to that system:
 
+- [ ] The objective control radius is an even number.
 - [ ] All commands use the required commander line, six-column OOB, single-paragraph Effectiveness header and native bulleted notes.
 - [ ] Combat Strength and numeric Heavy Casualties summaries match the OOB.
-- [ ] The full rules name, reinforcing group terminology, feet for the table, and inches for valid mapped distances are used.
+- [ ] The full rules name, reinforcing group terminology, feet for the table, and the inch mark for valid mapped distances (e.g., 24") are used.
 - [ ] Every table-edge location or entry measurement identifies its edge, starting reference and direction; no raw x/y grid or stale pending-map geometry remains.
 - [ ] VP conditions are individual native bullets; approved casualty/control templates have scenario-specific variables and bold lead-ins intact.
 - [ ] Redundant core-rule explanations and Project References are absent; historical Sources and real scenario exceptions remain.
@@ -67,9 +68,12 @@ Apply only to that system:
 - [ ] Terrain creates meaningful choices (cover vs. speed, LOS vs. concealment)
 - [ ] Several viable approaches exist, or a mission-defined chokepoint offers feasible timing, support, reserve, or objective choices.
 - [ ] Which table edge is North is declared before any directional references
-- [ ] Every terrain feature has: position in inches from table edges, dimensions in inches (e.g., 8" x 6"), and explicit gameplay attributes (Tall/Short, cover type, LOS effects)
+- [ ] Every terrain feature has: measured position from table edges (e.g., 12"), dimensions (e.g., 8" × 6"), and explicit gameplay attributes (Tall/Short, cover type, LOS effects)
 - [ ] Terrain is historically/geographically appropriate for the battle's region
 - [ ] Deployment zones are specified with precise measurements from table edges, dimensions, and any restrictions
+- [ ] Every setup distance is an even whole number, or the user accepted the odd one, as Even setup distances in [the skill](SKILL.md#even-setup-distances) describes.
+- [ ] The map reaches the height or width limit of its page. Unused space remains in at most one direction.
+- [ ] The scenario text, the map labels and the list of setup distances agree, measured from the same edges. Repeat this check after any change.
 - [ ] River crossings and other bottlenecks have feasible capacity, protection, and timing for the intended task.
 - [ ] Dominant firing positions leave the opponent feasible choices.
 - [ ] Physical terrain simplifications preserve native observation, movement, cover, and objective effects. Wooded elevation is checked explicitly.
@@ -92,6 +96,7 @@ Apply only to that system:
 
 - [ ] Background narrative is vivid but under 4 paragraphs
 - [ ] Player briefings are written from the player's perspective (2nd or 1st person)
+- [ ] Every tabletop distance uses the inch mark (12", 24"). A search finds no "inch" or "inches" except in weapon names such as 3-inch Ordnance Rifle.
 - [ ] Terrain description is clear enough to set up without a visual map
 - [ ] All scenario-specific stats and modifiers are provided (no rulebook lookup required for scenario elements)
 - [ ] Estimated play time is realistic for the scenario scope and scale

@@ -15,7 +15,7 @@
     },
     {
       "id": "v32-reference-art",
-      "purpose": "A finished map drawn to the V32 standard, as PNG or PDF, for comparing artwork and composition at reference size.",
+      "purpose": "A finished map drawn to the V32 standard, as PNG or PDF, for comparing terrain artwork at reference size. Its setup measurements may be older than references/map-markings.md, which takes precedence.",
       "required": false,
       "whenMissing": "Work from the written standard in references/scenario-map-style.md, and ask the user to review the first render closely.",
       "howToObtain": "Use a map you have already accepted as matching V32, or a PNG or PDF supplied by the skill author. Save it in this folder, or add a README.md that points to where it is kept.",
