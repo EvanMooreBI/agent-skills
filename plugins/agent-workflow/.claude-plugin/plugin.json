@@ -1,7 +1,7 @@
 {
   "name": "agent-workflow",
   "displayName": "Agent Workflow",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Delegate work from Claude Code to Codex safely, keep Codex plans as indexed Markdown files, and check plans and review findings for over-engineering.",
   "author": { "name": "Evan Moore", "url": "https://github.com/EvanMooreBI" },
   "repository": "https://github.com/EvanMooreBI/agent-skills",
