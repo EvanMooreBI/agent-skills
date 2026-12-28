@@ -97,11 +97,6 @@ If `/etc/codex/requirements.toml` already holds other settings, add or change th
 | The optional Claude Code hook | Blocks Claude from starting Codex without the wrapper, setting an API key, running `codex login`, or changing the lock or Codex's sign-in file | It reads command text only, so it does not see a script that starts Codex or writes those files itself, an alias, or a name that is encoded or built from pieces. It checks only the tools in its `matcher`. If another tool can run commands on your computer, such as one from an MCP server, add it to `SHELL_TOOLS` in `scripts/command_starts.py` and to the `matcher`. It skips only commit messages, `python -c` programs, quoted search patterns, and quoted-delimiter heredocs that `git`, `python`, `cat`, or `tee` reads, so it misses a script written that way and run later. Other text that mentions Codex after a separator is still blocked; pass it in a file |
 | OpenAI's hard spend limit | Stops API requests at your monthly cap | ChatGPT plan usage, which your plan's own limits cover |
 
-The guards exist because of two Codex behaviors:
-
-- `codex exec` uses `CODEX_API_KEY` ahead of your ChatGPT sign-in, but `codex login status` does not show that variable. A sign-in check alone cannot stop API billing.
-- When Codex is told to require one sign-in method but finds the other kind of credential, it deletes every stored sign-in and exits. The wrapper never gives Codex that combination.
-
 To turn on the hook, add this to `~/.claude/settings.json`, with the full path to the hook file in your copy of the skill. On Linux and macOS, use `python3` as the command if your system has no `python`:
 
 ```json
@@ -111,7 +106,7 @@ To turn on the hook, add this to `~/.claude/settings.json`, with the full path t
       {
         "matcher": "Bash|PowerShell|Monitor|mcp__Windows-MCP__PowerShell|mcp__terminal__run_in_terminal|Write|Edit|MultiEdit|NotebookEdit|mcp__Windows-MCP__FileSystem",
         "hooks": [
-          { "type": "command", "command": "python", "args": ["<skill folder>/scripts/codex_billing_guard_hook.py"] }
+          { "type": "command", "command": "python", "args": ["<skill folder>/scripts/codex_billing_guard_hook.py"], "timeout": 30, "onFailure": "block" }
         ]
       }
     ]
@@ -119,7 +114,29 @@ To turn on the hook, add this to `~/.claude/settings.json`, with the full path t
 }
 ```
 
-If the hook file moves or is deleted, Claude Code blocks every matched action until you fix the path.
+`"onFailure": "block"` needs Claude Code 2.1.295 or later. It blocks the action when the hook cannot start or times out. Without it, Claude Code carries on as if the hook had passed. If Python stops working, or the hook file moves or is deleted, Claude Code blocks every matched action until you fix it.
+
+## What the wrapper does
+
+Before each run, `scripts/codex_guard.py`:
+
+1. Reads the lock. On Windows it runs `scripts/Set-CodexBillingLock.ps1 -Check -Mode api` to confirm that only Administrators or SYSTEM can change an `["api"]` lock. On Linux and macOS it confirms that root owns the file and its folders and nobody else can write them. A lock that fails counts as no lock.
+2. Removes API credentials from the environment Codex gets: `CODEX_ACCESS_TOKEN` and every `OPENAI_*` and `AZURE_OPENAI_*` variable, plus `CODEX_API_KEY` in ChatGPT mode. In API mode it keeps `CODEX_API_KEY` if the user set it.
+3. Pins the sign-in and provider: `-c forced_login_method=chatgpt` or `=api`, and `-c model_provider=openai`.
+4. Refuses `--oss`, `--local-provider`, `--profile`, `--dangerously-bypass-approvals-and-sandbox` and its alias `--yolo`, and `-c` overrides of the provider, sign-in method, or base URLs.
+5. Checks that Codex will use the sign-in that the mode needs.
+6. Prints who pays, for example "Billing: ChatGPT plan" or "Billing: OpenAI API, per token, key ending abcd". When the key comes from `CODEX_API_KEY`, it also warns that every command Claude runs can read the key. Pass that warning on to the user.
+
+It exits with code 3 when it refuses, and Codex does not start.
+
+Two Codex behaviors are the reason for steps 2, 3, and 5:
+
+- `codex exec` prefers `CODEX_API_KEY` over the ChatGPT sign-in, but `codex login status` does not show that variable. A status check alone does not stop API billing.
+- When Codex sees `forced_login_method` together with the other kind of credential, it deletes every stored sign-in and exits. The wrapper removes keys first in ChatGPT mode, and in API mode it pins `api` only when the API key is the credential Codex loads first.
+
+## How the hook reads commands
+
+The optional Claude Code hook in `scripts/codex_billing_guard_hook.py` reads command text. It finds a Codex start after assignments, redirections, and launchers such as `env` or `cmd /c`, in a string passed to another shell, and through a variable set in the same command. `scripts/tests/command_grid.py` lists every form it must find. When it looks for a Codex start, it skips only text it can prove is not run: a quoted `-m` message to plain `git commit`, `git tag`, or `git notes add`, a quoted `python -c` program, a quoted argument to a search command such as `rg`, `grep`, or `Select-String`, and the body of a heredoc with a quoted delimiter, such as `<<'MSG'`, that one of those git commands, `python -`, `cat`, or `tee` reads on a line with no pipe, list, or substitution. A Python program that can start a process or run code it builds, such as one that imports `os` or `subprocess`, is still read, and so is a heredoc inside a group, subshell, or loop. So `git commit -F - <<'MSG'` and `python - <<'EOF'` pass when the text mentions Codex. Once it meets an escape, a comment, `$(...)`, or a here-string, it reads the rest of the command, so other text that mentions Codex after a separator is still blocked; pass that text in a file. It also blocks `codex --help` followed by a redirect. A plain `codex --version` passes.
 
 ## What was tested
 

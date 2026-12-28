@@ -3,7 +3,7 @@ name: job-posting-review
 description: Use when reviewing or ranking job postings from URLs, PDFs, or pasted text to decide whether to apply, which master resume to start from, whether to tailor it for the role, and what salary to request.
 license: MIT
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Job Posting Review
@@ -12,7 +12,7 @@ Read the [workspace and evidence contract](references/workspace-contract.md) whe
 
 Review one or more job postings and produce one decision table. Apply the shared rules consistently and show the basis of material judgments. For a deep report on one posting, use the `job-description-analyzer` skill instead.
 
-This skill recommends only. It never creates or edits a resume, submits an application, or writes personal facts into a skill. Its only write is saving its own output to a routed review archive.
+The review writes only its routed archive. A separate, explicit selection starts the tailoring handoff below. A review, recommendation or selection never authorizes an application, PDF export, changes to a master or persistence of new career facts.
 
 ## Workflow
 
@@ -21,9 +21,10 @@ This skill recommends only. It never creates or edits a resume, submits an appli
 3. **Check pasted input.** Follow the pasted-input gate in [posting retrieval](references/posting-retrieval.md).
 4. **Validate.** Run all applicable [validation checks](references/validation-checks.md). Resolve pay and scoring uncertainties after research.
 5. **Audit requirements.** Build and audit a ledger for every role with [requirement audit](references/requirement-audit.md), including low-ranked roles.
-6. **Score.** Apply [scoring rules](references/scoring-rules.md). Assess functional performance, Background Match and screening risk. Run the `job-market-pay-research` skill for triggered roles in one batch plus selective follow-ups. Finalize eligibility, preference fit, Decision, master coverage, ranking and tailoring allocation.
+6. **Score.** Apply [scoring rules](references/scoring-rules.md). Assess functional performance, Background Match and screening risk. Run the `job-market-pay-research` skill for triggered roles in one batch plus selective follow-ups. Finalize eligibility, preference fit, Decision, master coverage and ranking. Then apply the tailoring assessment and allocate deeper rewrites.
 7. **Report.** Use the output format below.
 8. **Save.** When repository instructions or the workspace map name a review archive, save the verified output there before you hand it off. Follow the [review archive](references/workspace-contract.md#review-archive) rules. Name the saved location in the reply. With no archive routed, skip this step.
+9. **Offer and hand off.** Outside review-only mode, use the selection procedure below after saving or reporting an archive failure.
 
 Ask at most one grouped question before analysis, and only about items that could change a Decision. Do not ask about a degree row that allows equivalent experience; the [requirement audit](references/requirement-audit.md#experience-and-equivalent-experience-degree-rows) grades it. When the user can't answer, continue as the validation checks direct.
 
@@ -44,16 +45,22 @@ Use these columns in this order:
 
 After the table, add:
 
-1. **Check before applying.** Use one `### R<n>` heading per table row in table order, where `n` is its displayed rank. Give each role except `Skip` and `Don't Apply` these lists, omitting any that are empty: unmet requirements, evidence to confirm, items not to claim, and pay conditions. Give `Skip` roles their pay conditions only. Summarize what the employer needs, demonstrated and transferable work, remaining gaps, preference alignment and eligibility. In pay conditions give the [valuation and budget-first guidance](references/scoring-rules.md#suggested-requested-salary), including private thresholds separately from recruiter wording. State a grade or a fact. Do not use words like "thin" or "light" in place of a grade. Write `No application checks.` when a role has no lists.
+1. **Check before applying.** Use one `### R<n>` heading per table row in table order, where `n` is its displayed rank. Give each role except `Skip` and `Don't Apply` these lists, omitting any that are empty: unmet requirements, evidence to confirm, items not to claim, and pay conditions. Give `Skip` roles their pay conditions only among application checks. Record blocked tailoring assessments in the audit. Summarize what the employer needs, demonstrated and transferable work, remaining gaps, preference alignment and eligibility. In pay conditions give the [valuation and budget-first guidance](references/scoring-rules.md#suggested-requested-salary), including private thresholds separately from recruiter wording. State a grade or a fact. Do not use words like "thin" or "light" in place of a grade. Write `No application checks.` when a role has no lists.
    - Add optional **Handoff notes** in the role section when the evidence gathered gives the next agent something useful to act on. Explain why the master or edit advice fits, point to the posting requirement and supporting record or section, and identify the resume bullet by role and opening words when relevant. Include draft wording or a suggested move when it helps. Label uncertain claims and preserve attribution and source usage limits. Notes can also explain what to retain when no edits are recommended. These are leads for the next agent to check against current sources. Use the existing evidence and follow the [archive content limits](references/workspace-contract.md#review-archive).
-2. **NEW resumes.** Give one line per role marked `Tailored copy encouraged` explaining why the work is worthwhile.
+2. **NEW resumes.** Give one line per actionable `Light edits encouraged` or `Tailored copy encouraged` row. Include the rank, master, level, requirement, brief before/after and any tradeoff. Flag conditional offers and name the condition. Use “None” when empty.
 3. **Method.** State what you could not verify and list sources for any market data, with the exact figures, Basis, Pay type, location, dates, relevance and exclusions from the research block. Include search counts, confidence and stop reasons. Cite the employer site or registry page for any employer fact taken from one to decide a dealbreaker check.
 
 ## Scoring audit
 
 Append one compact supporting section after Method in the same review. Key entries by R number and requisition. Reference shared evidence once. Preserve source, availability, posting confidence, skill version and for each competency its ID, source clause, component, duty and mandatory flags, importance, subshares, grade, exact credit, evidence reference and claim limit. For example, “F2 · duties ¶4,7 · Core 3 · Strongly transferable .75 · project A §2 · reporting, no administration”.
 
-Show applicable component weights and weighted sums, functional score, uncertainty bounds, Background Match, screening reasons, preference share, validation outcomes, matrix result, adjustments, user override and final Decision. Include original input order, likely base and confidence, group anchor, master coverage, effort and allocation reasons. For unavailable text record the retrieval outcome instead. Before saving, recompute totals, reconcile ordering, check role links and apply archive privacy limits. No source dumps.
+Show applicable component weights and weighted sums, functional score, uncertainty bounds, Background Match, screening reasons, preference share, validation outcomes, matrix result, adjustments, user override and final Decision. Include original input order, likely base and confidence, group anchor, master coverage, effort and allocation reasons. Record the threshold and its source, displayed bounds, assessment and offer status, including blocked and unscored cases. For qualifying rows identify what the opening shows, what another master adds, the evidence owner and the reason for changing or retaining the text. For unavailable text record the retrieval outcome instead. Before saving, recompute totals, reconcile ordering, check role links and apply archive privacy limits. No source dumps.
+
+## Tailoring selection
+
+- Review only ends with the review. Otherwise honor explicit selections already given for these postings. If offers remain and the user has not decided, ask once which roles to tailor, listing the displayed numbers, titles and employers with a **none** option. Include only recommended edits, mark conditional offers and omit blocked roles. A final selection closes the batch.
+- Resolve each number or unambiguous name against this delivered table. Bind it to the original posting or requisition and exact master. Deduplicate repeated choices. Clarify only ambiguous targets. Silence, none, a decline, or unresolved identity authorizes no corresponding write. A direct tailoring request can bypass the threshold. For an excluded role require an explicit request despite the recorded blocker.
+- Automatically pass each selected role, including a conditional one, to the `resume-tailor` skill with the posting, master, ledger, claim limits, recommendation, evidence and approved scope. The selection authorizes one new copy per role only. Carry forward eligibility conditions. If the skill is unavailable, report the blocked handoff.
 
 ## Stop conditions
 
