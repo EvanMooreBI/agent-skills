@@ -1,15 +1,17 @@
 # Known model patterns
 
-Checked 2026-12-06. Model behavior changes between releases, so re-check these sources when a new model version ships. Treat each entry as a place to look first, not as a verdict. The general procedure in `SKILL.md` still applies to every element.
+Checked 2026-12-06, and the Opus 5.6 and Sonnet 5.6 entries on 2026-12-28. Model behavior changes between releases, so re-check these sources when a new model version ships. Treat each entry as a place to look first, not as a verdict. The general procedure in `SKILL.md` still applies to every element.
 
 ## Claude
 
-Sources: Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) and [Opus 5 prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5); Desai, Wu, and Sengamedu, [arXiv 2612.04613](https://arxiv.org/abs/2612.04613).
+Sources: Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) and [Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5), [Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6), and [Sonnet 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6) prompting guides; Desai, Wu, and Sengamedu, [arXiv 2612.04613](https://arxiv.org/abs/2612.04613).
 
 - **Opus 4.5 and 4.6:** extra files, unneeded abstractions, and flexibility nobody asked for. Check `abstraction`, `flexibility`, and new files first.
 - **Opus 4.6 and Opus 5:** delegation to subagents where direct work would do. Check `process`: verifier agents and parallel reviewers on small tasks.
 - **Opus 5:** can widen a task's scope, and over-verifies when a prompt asks for verification steps. Check `scope-creep` and repeated verification.
 - **Sonnet 4 and 4.5:** the largest patches relative to the human fix in one benchmark, mostly in files the fix did not touch, often unrequested tests. Check `scope-creep` and `unrequested-tests-docs`.
+- **Opus 5.6:** can read more than the task needs in search and document work. It can also stop over a minor side effect, or treat another agent's warning as a rule and leave work unfinished. Check `process`, and run the missing-item check.
+- **Sonnet 5.6:** sometimes makes changes or sends messages nobody asked for, asks more questions than needed, and leaves important details out of its reports. Check `scope-creep`, and compare its report with the diff.
 
 ## GPT-6 Astra and Sol
 

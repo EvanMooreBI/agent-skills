@@ -3,7 +3,7 @@ name: resume-tailor
 description: Customize resume for specific job postings while maintaining truthfulness
 license: MIT
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # Resume Tailor
@@ -20,9 +20,15 @@ Use this skill when the user wants to:
 - Create a targeted version of their resume
 - Mentions: "tailor resume", "customize resume", "target role", "specific job", "match job description"
 
-Use the `job-description-analyzer` skill first to know what to emphasize. Reuse its current requirement ledger when already available; do not run onboarding or rerequest routed documents.
+Reuse the current posting review and audited ledger. Use the `job-description-analyzer` skill for missing analysis. Check applicable skill descriptions. When available, use the `resume-bullet-writer` skill for bullet changes and the `resume-ats-optimizer` skill for searchability. Apply available prose or documentation guidance to wording and handoff notes. Standalone installs can apply the evidence and keyword checks here without those writing aids. Preserve voice, layout, employer attribution, official titles, metric scope and assisted-use limits.
 
-**Keywords:** For every tailoring, follow the [keyword alignment procedure](references/keyword-alignment.md). It extracts the posting's valuable terms, checks them against the user's keyword bank, asks the user once about unbanked terms, places only confirmed terms, and verifies them in the exported PDF. Its `scripts/keyword_bank.py` does the bookkeeping when a shell is available.
+**Keywords:** For every tailoring, follow the [keyword alignment procedure](references/keyword-alignment.md). It extracts the posting's valuable terms, checks them against the user's keyword bank, asks the user once about unbanked terms, checks permitted placements and verifies the saved text. Defer PDF checks to the authorized export stage. Its `scripts/keyword_bank.py` does the bookkeeping when a shell is available.
+
+## Approved copies
+
+A user selection from the `job-posting-review` skill or a direct request for a new copy authorizes only the named posting, master and scope. Honor conditional selections and carry forward open eligibility checks. Review only, an unselected recommendation or a request for proposed wording authorizes no copy. Resolve ambiguities before writing. For native Google Docs use the [copy and review procedure](references/google-docs.md). For other formats use the same authorization, identity, collision, readback and independent review checks with the supported storage tools.
+
+Keep light changes within the approved 30-minute scope. Group valuable unbanked terms before introducing claims. If a necessary correction or keyword change would exceed scope, flag it and ask before expanding. Keep bank writes under separate authority.
 
 ## Core Capabilities
 
@@ -41,7 +47,7 @@ Think of your full experience as a library of achievements. Tailoring means sele
 
 ## Tailoring Process
 
-### Step 1: Analyze the Job (Use Job Description Analyzer First)
+### Step 1: Check the current analysis
 - Start from its graded requirement ledger. Prioritize underrepresented Essential and Core work. For transferable evidence, describe the actual work and tool at the documented depth. Never claim the missing qualification or imply proficiency from assisted use. Recheck legacy grades and current evidence before drafting.
 - Identify required skills and keywords with the keyword alignment procedure
 - Note the company's priorities
@@ -60,7 +66,7 @@ For each section, ask:
 **Skills Section:** Reorder to put most relevant skills first, add missing keywords
 
 **Experience:** 
-- Reorder jobs if a less recent role is more relevant
+- Reorder jobs only within an approved deeper rewrite
 - Swap bullet points to lead with most relevant achievements
 - Add keywords naturally into existing bullets
 
@@ -252,6 +258,8 @@ The supplied evidence supports collaboration, not management, a department count
 - Use the actual resume catalog; preserve existing names and local or Drive locations
 
 ### Create Targeted Versions
+
+Use the native naming rule for Google Docs. The examples below apply to other formats.
 - Name files clearly: "JohnSmith_Resume_ProductManager_TechCorp.pdf"
 - Track which version went to which company
 - Save tailoring notes for interview prep
@@ -268,9 +276,9 @@ Examples:
 
 ## Quick Tailoring Checklist
 
-Before submitting any resume:
+Check the draft and, at authorized export, the final file.
 
-1. ✅ Summary mentions the exact job title/function
+1. ✅ Summary reflects the target function within the keyword title rule
 2. ✅ Prioritize supported skills against the posting; leave unmet requirements unclaimed
 3. ✅ Most relevant experience is positioned first
 4. ✅ Each job's top bullet addresses job's key requirement
@@ -279,12 +287,12 @@ Before submitting any resume:
 7. ✅ All claims are truthful
 8. ✅ File is named appropriately
 9. ✅ ATS formatting maintained
-10. ✅ Page count confirmed from a real PDF export after the last write. In a Google Doc, replaced paragraphs inherit the last paragraph's style, so clear `keepWithNext` on replaced bullets; otherwise a small overflow moves a whole section to the next page
+10. ✅ Check native pagination when available. Confirm page count from a real PDF after the last write at authorized export
 11. ✅ Saved for interview prep reference
 
 ## Output Format
 
-When tailoring a resume, provide:
+For each selection give the role, link to the new copy, changes, readback and independent review results, native pagination and unresolved items including PDF checks. For a blocked selection give the reason and any partial copy link. Use the following structure for change notes:
 
 ```markdown
 # TAILORED RESUME CHANGES
@@ -321,8 +329,8 @@ When tailoring a resume, provide:
 
 ## Implementation Notes
 
-- Always start with the job description analyzer
+- Start with the audited ledger and fill missing analysis
 - Keep tailoring changes documented for interview prep
 - Resolve factual claims through current records and user corrections; resumes remain downstream drafts
 - Never sacrifice ATS compatibility for tailoring
-- Verify keywords with the keyword alignment procedure's Verify step, including the exported PDF
+- Verify keywords with the keyword alignment procedure's Verify step, including the PDF at authorized export
