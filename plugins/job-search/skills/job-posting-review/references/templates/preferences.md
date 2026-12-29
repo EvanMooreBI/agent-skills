@@ -19,6 +19,7 @@ Confirm or replace proposed defaults during setup. Blank facts remain unknown. D
 | Maximum one-way driving miles | User must set | |
 | Relocation | Not assumed; record the user's answer | |
 | Target roles / work | | |
+| Consider tailoring when displayed Background Match exceeds | 60% (default) | |
 | Base-pay floor and period | | |
 | Base-pay target and period for likely offer attractiveness | | |
 | Preferred opening request and period, when competitive | | |

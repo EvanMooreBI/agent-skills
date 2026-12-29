@@ -3,7 +3,7 @@ name: overengineering-triage
 description: Checks agent-written plans, specs, designs, task lists, and batches of review findings for complexity the goal does not need, and says what to cut, merge, defer, or keep. Use before adopting reviewer findings, when a plan or review round may have grown beyond the request, or when asked whether a plan is overengineered, gold-plated, or scope-creeping. Not for reviewing or refactoring code diffs.
 license: MIT
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 # Overengineering Triage
 
