@@ -63,7 +63,7 @@ Record the matrix result before adjustments. With a confirmed Disqualifying barr
 
 Sort by `Apply Now` → `Confirm First` → `Apply, Low Effort` → `Long Shot` → `Skip` → `Don't Apply`. Within each category take the highest remaining whole match and group everyone within five points inclusive of that anchor. Repeat with the remainder (90 and 85 together, 80 next). Unscored rows follow scored rows in input order.
 
-Within a group order by lower screening risk, greater preference alignment, higher pay confidence, lower estimated application effort, higher match, then input order. Put unknowns last on each criterion. Reorder only the slots with qualifying comparable likely base, highest first, retaining that fallback order on ties. Low-confidence dollar figures never move a role. Estimate effort before ranking and allocate tailoring slots afterward.
+Within a group order by lower screening risk, greater preference alignment, higher pay confidence, lower estimated application effort, higher match, then input order. Put unknowns last on each criterion. Reorder only the slots with qualifying comparable likely base, highest first, retaining that fallback order on ties. Low-confidence dollar figures never move a role. Estimate application effort before ranking. Freeze the ranking and pay results before assessing edits or allocating deeper rewrites.
 
 ## Suggested Master Resume
 
@@ -71,7 +71,17 @@ Use the existing master catalog. Without master labels consider verified reusabl
 
 Read the two most plausible eligible masters in full when available. For each Essential/Core competency multiply its normalized component share by its within-component share and demonstrated credit. Divide the sum of these weights clearly represented at the supported depth by all substantiable Essential/Core weight. Exclude unverified and unsupported claims. Distinguish represented work, underrepresented evidence, accurate transfer and genuine gaps. Never use repetition or a keyword alone as proof.
 
-Choose highest coverage, then general master, closest title and newest. With no substantiable weight, explain the gap and avoid unsupported edits. A gap is fixable only if truthful edits reach 80%. Low effort changes summary and skills within 30 minutes, Medium also reorders or rewrites up to five bullets within 60 minutes, High is more. Use the underlying recommendation for Confirm First.
+Choose highest coverage, then general master, closest title and newest. With no substantiable weight, explain the gap and avoid unsupported edits. A gap is fixable only if truthful edits reach 80%. Use the underlying recommendation for Confirm First.
+
+### Tailoring assessment
+
+Use the per-run threshold first, then the private preference, then 60%. Compare the displayed Background Match strictly above that value. Use the lower bound of a range. If the lower bound is at or below the threshold and the upper bound exceeds it, flag conditional consideration and assess the potential improvement without assuming the higher score. Not scored never triggers consideration.
+
+For each qualifying or straddling row, compare the top Essential and Core requirements in the audited ledger to the chosen master's opening summary, skills and first bullets. Check the other likely masters for stronger examples. Verify each candidate change against its owning record, including evidence depth and wording limits. Identify the current placement, proposed placement or wording, benefit and any displaced evidence. Record the assessment even if eligibility blocks action. If the needed source is inaccessible, report the limitation and withhold unsupported advice.
+
+Recommend light edits when a supported change makes a key qualification easier to see without displacing stronger evidence. For example, lead with a documented reporting achievement buried at the end of the role. High coverage, Apply, Low Effort and Long Shot never veto this comparison. Retain the master when its strongest evidence already leads or the only changes are cosmetic or would imply an unsupported tool or responsibility.
+
+Low effort allows a summary or skills edit and targeted bullet moves or a swap within 30 minutes. Medium also reorders or rewrites up to five bullets within 60 minutes. High is more. For qualifying rows use the table for deeper rewrite eligibility only. For rows at or below the threshold use the existing table for ordinary advice, including any light or deeper recommendations. Label straddling offers conditional.
 
 | Decision | ≥80% | 60–under 80% | Below 60%, fixable | Below 60%, not fixable |
 |---|---|---|---|---|
@@ -79,9 +89,9 @@ Choose highest coverage, then general master, closest title and newest. With no 
 | Apply, Low Effort | No edits | No edits | Light edits | No edits |
 | Long Shot | No edits | No edits | No edits | No edits |
 
-Recommend edits only for a specific truthful improvement. Flag unsupported material for correction even when coverage is high. Downgrade a conditional tailored copy to light edits and reassess after confirmation. Only the highest qualifying likely base in the batch permits high effort. Allocate at most three eligible tailored copies by qualifying likely base descending, then current review order for ties and remaining unsupported pay. Downgrade others to light edits.
+Require a specific truthful improvement at either level. Flag unsupported material for correction even at high coverage. Downgrade a conditional tailored copy to light edits and reassess after confirmation. Only the highest qualifying likely base in the batch permits high effort. Allocate at most three deeper rewrites by qualifying likely base descending, then current review order for ties and remaining unsupported pay. For deeper rewrites outside the allocation recommend a worthwhile light change if feasible. Light copies use no slots and have no pay prerequisite.
 
-Use the exact master title and “No edits recommended”, “Light edits encouraged” or “Tailored copy encouraged”. For Skip give the verified conditional best fit if available with “(if you apply anyway) · Edits not assessed”. Otherwise for Skip or Don't Apply use “None · Edits not assessed”. Use “Unknown · Edits not assessed” when a usable master cannot be verified and explain in Method.
+Use the exact master title and “No edits recommended”, “Light edits encouraged” or “Tailored copy encouraged”. Mark Confirm First offers conditional. Keep Skip and Don't Apply decisions and suppress automatic offers. For Skip give the verified conditional best fit if available with “(if you apply anyway) · Edits not assessed”. Otherwise for Skip or Don't Apply use “None · Edits not assessed”. These labels indicate no application edit advice. Keep the qualifying evidence comparison in the audit. Use “Unknown · Edits not assessed” when a usable master cannot be verified and explain in Method.
 
 ## Rows with no readable posting
 

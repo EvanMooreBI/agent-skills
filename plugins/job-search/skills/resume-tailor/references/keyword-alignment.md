@@ -15,7 +15,7 @@ The recruiter studies were run by vendors that sell résumé tools. Treat their 
 
 - The posting text.
 - The selected résumé's current text.
-- The user's keyword bank, if the workspace routes to one. Without a bank, start one: save the two empty tables from the format below as a Markdown page. The script accepts empty tables, so every valuable term comes back Unbanked and the user's answers fill the bank. If the user does not want a bank saved, keep the empty page as a scratch file for the session and discard it afterward.
+- The user's keyword bank, if the workspace routes to one. Without a bank, start one: save the two empty tables from the format below as a Markdown page. The script accepts empty tables, so every valuable term comes back Unbanked and the user's answers fill the bank. Without separate bank-write authority, keep the bank and answers in session scratch space. A copy selection alone does not authorize persistent bank or factual record changes.
 - The user's routed factual records. The user's explicit corrections come first, then the owning records. A record's restriction outranks a bank entry. When they disagree, follow the record and ask the user.
 - The fit decision for the posting, from a saved posting review or your own fit assessment. It governs the summary title (step 5).
 
@@ -139,7 +139,8 @@ Only Confirmed terms can be placed. Never place a Never-add or unanswered term. 
 - Run `coverage` on the résumé text and build the **Keyword coverage** table below from its output. A status that contradicts `coverage` is an error.
 - Apply the proposed edits to a scratch copy of the résumé text and run `coverage` on it. No proposed term may appear more than three times, and no removed term may remain. Also run `coverage` on each After row's own text: it must show the term that row proposes.
 - Check each After row against the owning record it cites. Do not rename an artifact or imply a prior state that the record contradicts. Also check it against the Voice rule.
-- After export, run `coverage` with `--pdf` on the real PDF. Every Present term that the approved edits keep, and every Proposed term in an applied edit, must be in the extracted text. A removed term must be absent, and the page count must be unchanged.
+- For a saved copy rerun `coverage` on the actual readback. Reconcile all intended placements, removals, variants and permitted exceptions against the approved edits. Report the final results and any remaining gaps.
+- At the separately authorized export stage, run `coverage` with `--pdf` on the real PDF. Until then report PDF checks pending. Every Present term that the approved edits keep, and every Proposed term in an applied edit, must be in the extracted text. A removed term must be absent, and the page count must be unchanged.
 - Every supported P1 term must be Present or Proposed. Explain each P1 gap.
 
 ### 7. Record
@@ -182,7 +183,7 @@ Record each answer:
 - Never ask again about a term already in Never-add.
 - When the user's answer adds a fact about their experience, also record it in the owning factual record if the workspace says to. If you cannot write that record, list the fact under **Record updates** in your output so someone who can write it does so.
 - Record a term without an acronym that another row already owns, so the bank stays valid and the same posting term matches next time.
-- Run `validate` on the updated bank. Save the bank only if validation passes, and save only the bank file in that change.
+- Run `validate` on the updated bank. Save the bank only with separate authority and successful validation. Save only the bank file in that change.
 
 ## Keyword coverage table
 

@@ -5,13 +5,15 @@ license: MIT
 compatibility: Claude Code with the Codex CLI and Python 3, in a git repository. Codex is billed to a ChatGPT plan, or to an OpenAI API key when an administrator locks the computer to API billing. Commands are given for PowerShell and bash. Tested only on Windows 11 with Codex CLI 0.163.0.
 metadata:
   author: EvanMooreBI
-  version: "1.7.1"
+  version: "1.8.0"
 ---
 # Subagent Orchestration
 
 The main thread keeps the model the user chose at prompt start and owns planning, decisions, enabling writes, reading every diff, final verification, commits, and merges. Send work to a subagent only when it improves quality or costs fewer Claude tokens than doing it in the main thread. Codex is billed to the user's ChatGPT plan unless an administrator locked the computer to API billing, so a Codex call costs Claude only the summary it reads back. See [Billing](#billing).
 
 This skill has been tested only on Windows 11 with Codex CLI 0.163.0. On Linux or macOS, tell the user once that it is untested there, and point them to "What was tested" in [references/billing.md](references/billing.md#what-was-tested).
+
+After compaction, only the start of this skill may still be in context. Read this file again before the next delegation.
 
 ## Skip
 
@@ -48,26 +50,7 @@ python3 -c "import json,pathlib; print('\n'.join(m['slug'] for m in json.loads((
 
 `<skill-dir>` is this skill's base directory. Codex is available when `--status` exits 0 and both model slugs appear in the list. `--status` prints the billing mode, the reason for it, and a billing line such as "Billing: ChatGPT plan". Show that billing line to the user once per session, before the first delegation. Exit code 3 means the [billing guard](#billing) refused, and the output says why.
 
-### Setup
-
-When a preflight check fails, tell the user which one failed and what it costs them: without Codex, every delegation runs on Claude subagents and uses the Claude plan. Then offer to fix it:
-
-| Check fails | Fix |
-|---|---|
-| `codex` is not found | Offer to install the Codex CLI with `npm install -g @openai/codex`. Install only after the user agrees. If `npm` is missing, point the user to the Node.js installer or the Codex install instructions at https://github.com/openai/codex. |
-| ChatGPT mode, and Codex is not signed in with ChatGPT | Ask the user to run `codex login` in their own terminal and choose ChatGPT sign-in. The login opens a browser, so the agent cannot complete it. |
-| API mode, and Codex has no API key | Tell the user to sign in in their own terminal with the commands in [references/billing.md](references/billing.md#use-the-openai-api), which pipe the key to `codex login --with-api-key`. That page recommends keeping the key in the system keyring. Never ask for the key, and never set it. |
-| The user wants the other billing mode | Point the user to [references/billing.md](references/billing.md). Changing the mode needs an elevated or `sudo` command, which the user runs. |
-| A default model slug is missing | Follow [Model availability](#model-availability) before selecting a fallback. |
-| The working folder is not a git repository | `codex exec` refuses to start outside a repository, even read-only (verified on Codex CLI 0.163.0, 2026-11-01). Point `-C` at a repository, or ask the user to initialize one. Worktrees and review also need a repository. |
-
-Rerun the preflight after any fix. If the user declines setup, use the fallbacks for the rest of the session and say so once.
-
-#### Model availability
-
-Use this check when preflight lacks a model slug or a run reports an unsupported model or `model_not_found`. Compare `codex --version`, the installation channel's current official release, and the cache's `client_version` and advertised slugs if the cache is readable. Check the account and access method through the normal status command and the current model availability guidance. Search the exact error if the cause remains unclear.
-
-Apply an authorized fix or give the user the exact command for their installation channel and explain why it is needed. Rerun preflight after the fix. If the requested model remains unavailable, show the supported slugs and ask which to use for the affected roles. Follow the existing billing and sign-in rules.
+When a check fails, follow [Setup](references/troubleshooting.md#setup). It says what to tell the user and how to fix each failure. If the user declines setup, use the fallbacks for the rest of the session and say so once.
 
 ## Usage check
 
@@ -102,82 +85,9 @@ It prints percent used, percent left, and the reset time for the 5-hour and week
 
 A `fallback-*` agent is installed when the Agent tool lists it. These agents run Sonnet at `high` effort, skip CLAUDE.md files, and add a severity to each finding. Their prompt follows the Prompt contract without its first line and must state any repository rules the review depends on. An output that ends with `PARTIAL` did not finish; rerun it on the parts it lists.
 
-## Write access
-
-Codex runs read-only unless the orchestrator enables writes for one delegation. Enable writes only when all of these hold:
-
-- The task has written acceptance criteria.
-- The prompt can list the files in scope.
-- A test, build, or validator can check the result.
-
-Never enable writes for credentials, `.env` files, deploys, live data migrations, or work outside the worktree.
-
-1. Make sure `.worktrees/` is in the repository's `.gitignore`. If it is not, add it and commit that change before creating the worktree.
-2. From the repository root, create a worktree: `git worktree add .worktrees/codex-<slug> -b codex/<slug>`.
-3. Install dependencies in the main thread first. The workspace-write sandbox blocks network access by default.
-4. Run Codex with the write command below.
-5. Codex does not commit. The main thread reads the full diff, runs the checks, and commits in the worktree.
-6. Run Sol review on the branch by the [Review loop](#review-loop), even when Sol wrote the code. Each review is a fresh session.
-7. Merge by the repository's rules and state the merge status. Remove the worktree after the merge.
-8. Give parallel writers one worktree each, with disjoint files.
-
-## Effort
-
-Name the effort level in every delegation. Work that fits both a Luna row and a Sol row goes to Sol.
-
-### Luna
-
-Luna always runs at `high`. Never raise or lower it. Work that would need Luna at `xhigh` or `max` goes to Sol instead. This skill assumes a strong model at low effort outperforms a light model at maximum effort and answers sooner. Before changing these defaults, compare current scores and latency on [Artificial Analysis](https://artificialanalysis.ai/models).
-
-| Work suited to Luna | Effort | Send to Sol when |
-|---|---|---|
-| Small coding changes with clear acceptance criteria | `high` | The change needs design decisions, or the acceptance criteria are missing |
-| Implementing a defined task from a spec | `high` | The task is bounded but technically tricky, or it needs wider integration |
-| Writing tests for specified behavior | `high` | The expected behavior is not specified and the tests would have to decide it |
-| Mechanical refactors and migrations with explicit rules | `high` | The rules are incomplete, or the change needs judgment beyond them |
-| Turning an approved spec section into task tickets | `high` | It must decide scope, dependencies, priorities, or missing acceptance criteria |
-| Formatting, categorizing, or extracting supplied material, including recon and log triage | `high` | The source is ambiguous and the answer needs interpretation rather than extraction |
-
-When a task looks too hard for Luna at `high`, send it to Sol. When a Luna run stops for any reason other than a usage limit, a timeout, or a question the main thread can answer, send it to Sol.
-
-### Sol
-
-Start at the level in the Start column and raise it when a condition in the last column holds.
-
-| Work | Start with | Raise effort when |
-|---|---|---|
-| Coding | `medium` for a clear, bounded change | `high` for a feature spanning files, an unfamiliar codebase, or a tricky bug. `xhigh` for a stubborn root-cause investigation. |
-| Code review | `high` | `xhigh` for concurrency, security, migrations, or a large change with subtle interactions. Ask for specific findings tied to code, then verify them. |
-| Requirements analysis | `high` to reconcile sources, find contradictions, and identify missing decisions | `xhigh` if the rules interact heavily or an omission would be costly. `medium` is enough to organize requirements already agreed upon. |
-| Product or technical design | `high` to compare approaches, dependencies, and failure cases | `xhigh` for major architecture decisions or a complex design critique. For visual design, inspect the rendered result, because extra reasoning cannot establish that it works. |
-| User stories, acceptance criteria, and tasks that need decisions | `medium` once the spec is settled | `high` when turning a rough brief into testable criteria, splitting dependent work, or checking whether tasks cover the spec. |
-
-If a Sol result misses constraints, rerun once one level higher, up to `xhigh`. Use `max` or `ultra` only when the user asks.
-
 ## Partial work
 
-A write run is partial when any of these happens:
-
-- Codex exits non-zero, hits a usage limit, or times out.
-- The result reports `STATUS: partial` or `STATUS: blocked`.
-- The main thread's checks fail, or an acceptance criterion is unmet.
-
-The worktree holds all partial work, so the root checkout never changes.
-
-1. Read `git -C <worktree> status` and the diff. Run the checks and mark each acceptance criterion met or unmet.
-2. Classify the result:
-   - Sound but incomplete: commit the current state in the worktree as `wip(<slug>): codex checkpoint <n>`, then resume.
-   - Wrong direction, such as edits outside scope, a broken design, or an unclear cause: read the diff, then discard back to the last checkpoint with `git -C <worktree> reset --hard` and `git -C <worktree> clean -fd`. Re-scope or reassign the work.
-   - Blocked on a question: answer it from the spec, or ask the user, before any rerun.
-   - Only checks unmet, because Codex reports that its sandbox blocked the process that runs them: the main thread runs the checks. This is not a stop, so do not resume or reassign unless those checks fail.
-3. Resume with a fresh `codex exec` in the same worktree, not `codex exec resume`. The handoff prompt lists the met criteria, the unmet criteria, the failing check output, and the checkpoint commit. Choose the next agent by the cause of the stop:
-   - Usage limit or timeout: the same model and effort, or a Claude `Agent` in the same worktree while Codex is unavailable.
-   - An answered question: the same model and effort.
-   - Any other Luna stop, such as a tricky bug, unclear requirements, or checks Luna could not fix: Sol, at the effort the Sol table gives.
-   - A Sol stop: Sol one level higher, up to `xhigh`, or the main thread.
-   - A small remaining gap: the main thread finishes it.
-4. Allow at most 2 resumes per work unit. After that the main thread finishes the work, or reports to the user what is done and what is left.
-5. Never merge a branch with unmet criteria or failing checks. Checkpoint commits merge with the branch under the repository's merge rules.
+A write run is partial when Codex exits non-zero, hits a usage limit, or times out, when the result reports `STATUS: partial` or `STATUS: blocked`, or when a check fails or an acceptance criterion is unmet. Follow [Partial work](references/troubleshooting.md#partial-work) before you resume, discard, or reassign it. Never merge a branch with unmet criteria or failing checks.
 
 ## When delegation pays
 
@@ -188,35 +98,9 @@ The worktree holds all partial work, so the root checkout never changes.
 
 ## Billing
 
-Codex's machine requirements file decides who pays for Claude's Codex runs:
-
-| OS | File |
-|---|---|
-| Windows | `%ProgramData%\OpenAI\Codex\requirements.toml` |
-| Linux, macOS | `/etc/codex/requirements.toml` |
-
-| `allowed_login_methods` in that file | Claude's Codex runs bill |
-|---|---|
-| `["api"]`, and only an administrator account can change the file | The OpenAI API, per token |
-| Anything else, or no file | The ChatGPT plan, within its usage limits |
-
-The skill reads the mode from nowhere else: not a user file, a repository file, or an environment variable. Anything running as the user can write those, and only an administrator can write the lock. Codex enforces the same file for every Codex client on the computer.
-
-Start every Codex run through `scripts/codex_guard.py`, never through `codex` directly. Before each run the wrapper:
-
-1. Reads the lock. On Windows it runs `scripts/Set-CodexBillingLock.ps1 -Check -Mode api` to confirm that only Administrators or SYSTEM can change an `["api"]` lock. On Linux and macOS it confirms that root owns the file and its folders and nobody else can write them. A lock that fails counts as no lock.
-2. Removes API credentials from the environment Codex gets: `CODEX_ACCESS_TOKEN` and every `OPENAI_*` and `AZURE_OPENAI_*` variable, plus `CODEX_API_KEY` in ChatGPT mode. In API mode it keeps `CODEX_API_KEY` if the user set it.
-3. Pins the sign-in and provider: `-c forced_login_method=chatgpt` or `=api`, and `-c model_provider=openai`.
-4. Refuses `--oss`, `--local-provider`, `--profile`, `--dangerously-bypass-approvals-and-sandbox` and its alias `--yolo`, and `-c` overrides of the provider, sign-in method, or base URLs.
-5. Checks that Codex will use the sign-in that the mode needs.
-6. Prints who pays, for example "Billing: ChatGPT plan" or "Billing: OpenAI API, per token, key ending abcd". When the key comes from `CODEX_API_KEY`, it also warns that every command Claude runs can read the key. Pass that warning on to the user.
+An administrator-owned lock file decides whether Codex runs bill the ChatGPT plan, the default, or the OpenAI API. Start every Codex run through `scripts/codex_guard.py`, never through `codex` directly. The wrapper reads the lock, removes stray API credentials, pins the sign-in, and prints who pays. If it warns that commands can read the API key, pass that warning on to the user.
 
 The wrapper exits with code 3 when it refuses, and Codex does not start. Treat that as Codex being unavailable and use the fallbacks.
-
-Two Codex behaviors are the reason for steps 2, 3, and 5:
-
-- `codex exec` prefers `CODEX_API_KEY` over the ChatGPT sign-in, but `codex login status` does not show that variable. A status check alone does not stop API billing.
-- When Codex sees `forced_login_method` together with the other kind of credential, it deletes every stored sign-in and exits. The wrapper removes keys first in ChatGPT mode, and in API mode it pins `api` only when the API key is the credential Codex loads first.
 
 Never do any of these:
 
@@ -225,9 +109,9 @@ Never do any of these:
 - Read, print, or copy an API key from the environment, `~/.codex/auth.json`, or the system keyring.
 - Run `codex login`, or start Codex without the wrapper.
 
-The optional Claude Code hook in `scripts/codex_billing_guard_hook.py` reads command text. It finds a Codex start after assignments, redirections, and launchers such as `env` or `cmd /c`, in a string passed to another shell, and through a variable set in the same command. `scripts/tests/command_grid.py` lists every form it must find. When it looks for a Codex start, it skips only text it can prove is not run: a quoted `-m` message to plain `git commit`, `git tag`, or `git notes add`, a quoted `python -c` program, a quoted argument to a search command such as `rg`, `grep`, or `Select-String`, and the body of a heredoc with a quoted delimiter, such as `<<'MSG'`, that one of those git commands, `python -`, `cat`, or `tee` reads on a line with no pipe, list, or substitution. A Python program that can start a process or run code it builds, such as one that imports `os` or `subprocess`, is still read, and so is a heredoc inside a group, subshell, or loop. So `git commit -F - <<'MSG'` and `python - <<'EOF'` pass when the text mentions Codex. Once it meets an escape, a comment, `$(...)`, or a here-string, it reads the rest of the command, so other text that mentions Codex after a separator is still blocked; pass that text in a file. It also blocks `codex --help` followed by a redirect. A plain `codex --version` passes.
+The optional hook that enforces these rules reads command text. If it blocks a command that only mentions Codex, pass that text in a file.
 
-The setup steps for each mode, and their limits, are in [references/billing.md](references/billing.md).
+The setup steps for each mode, how the wrapper and hook work, and their limits are in [references/billing.md](references/billing.md).
 
 ## Commands
 
@@ -275,12 +159,7 @@ Every command closes stdin, with `$null |` in PowerShell or `< /dev/null` in bas
 A prompt must not begin with `-`. Codex parses a leading `-nosubagents` as an unknown flag and exits with code 2.
 
 - Use `run_in_background` for runs expected to take more than 2 minutes, and wait for the completion notice instead of polling. Write runs and Sol runs usually take several minutes, so run them in the background.
-- Stopping a background task stops its shell, but `codex.exe` can keep running and keep editing the worktree. After you stop a run, find any leftover `codex exec` process and stop it before you start another run in the same worktree. In PowerShell: `Get-CimInstance Win32_Process -Filter "Name like 'codex%'" | Where-Object CommandLine -like '*exec*' | Select-Object ProcessId, CreationDate, CommandLine`. Match the start time and command line to your run, then `Stop-Process -Id <id>`. Never stop Codex processes you did not start, such as the Codex app's `app-server`.
-- On a non-zero exit, read the last 5 lines of the log.
-  - For an unsupported model or `model_not_found`, follow [Model availability](#model-availability).
-  - A usage-limit error can still happen after an `ok` [usage check](#usage-check), because the estimate is rough. Codex is unavailable until the reset time the error states. Switch to the fallbacks until then.
-  - A sandbox startup error, such as `CreateProcessAsUserW failed: 5 (Access is denied.)` on Windows, means the Codex sandbox cannot run on this machine. Use the fallbacks for the rest of the session and tell the user once. Never retry without the sandbox.
-- A run that starts but reports that its sandbox blocked a command, such as a test runner, PowerShell, or `git`, is not a startup error. Keep using Codex, and run the blocked checks in the main thread. Seen on Windows 11 with Codex CLI 0.163.0 (2026-11-01).
+- After you stop a run, or when one exits non-zero or reports a blocked command, follow [Stopped and failed runs](references/troubleshooting.md#stopped-and-failed-runs). A stopped run can leave `codex.exe` editing the worktree. Never retry without the sandbox.
 
 ## Prompt contract
 
@@ -314,12 +193,7 @@ Every write prompt also states:
 
 ## Remote sources
 
-A delegated agent may not be able to read remote sources such as Google Docs, Google Drive, Notion, or pages behind a login. Codex runs with `--disable apps`, and Claude subagents may lack the session's connectors. When the delegated work needs a remote source:
-
-1. In the main thread, create the scratchpad directory as shown under [Commands](#commands). Export the source to Markdown there, for example `<scratchpad>/<slug>-source.md`. Use the connector's text export where one exists. Put the source title, ID, and export time at the top of the file.
-2. List that path in the prompt's paths in scope, and state that the file is a read-only snapshot of the remote source.
-3. Check the agent's output against the snapshot. Make any changes to the remote source from the main thread. Never give the agent connector access instead.
-4. Delete the snapshot when the task ends unless the user asks to keep it.
+A delegated agent may not be able to read Google Docs, Google Drive, Notion, or pages behind a login. Give it a read-only snapshot, as [Remote sources](references/troubleshooting.md#remote-sources) says. Never give it connector access.
 
 ## Trust
 
@@ -332,6 +206,58 @@ Codex output is a lead, not a fact. Before acting on a claim, read only the cite
 3. Rerun the review with the follow-up items from the [Prompt contract](#prompt-contract). Stop when no actionable finding remains or after three rounds by default. Apply the non-convergence check in the `overengineering-triage` skill after each round, including when asked to loop until clean.
 4. In the main thread, record each finding from any round that was not fixed, except style preferences ignored in step 2, in the plan or spec that owns the task. Give each one a disposition and a one-line reason: deferred (later work), won't fix (accepted as is), or rejected (the finding is wrong). Record the claim and its disposition, not the raw review output. Commit that edit with the task's other changes. If the task has no plan or spec, list these findings under the one-line result in step 5 instead.
 5. Report the result in one line: rounds run, findings fixed, findings left, and whether the last round's fixes were reviewed.
+
+## Write access
+
+Codex runs read-only unless the orchestrator enables writes for one delegation. Enable writes only when all of these hold:
+
+- The task has written acceptance criteria.
+- The prompt can list the files in scope.
+- A test, build, or validator can check the result.
+
+Never enable writes for credentials, `.env` files, deploys, live data migrations, or work outside the worktree.
+
+1. Make sure `.worktrees/` is in the repository's `.gitignore`. If it is not, add it and commit that change before creating the worktree.
+2. From the repository root, create a worktree: `git worktree add .worktrees/codex-<slug> -b codex/<slug>`.
+3. Install dependencies in the main thread first. The workspace-write sandbox blocks network access by default.
+4. Run Codex with the write command in [Commands](#commands).
+5. Codex does not commit. The main thread reads the full diff, runs the checks, and commits in the worktree.
+6. Run Sol review on the branch by the [Review loop](#review-loop), even when Sol wrote the code. Each review is a fresh session.
+7. Merge by the repository's rules and state the merge status. Remove the worktree after the merge.
+8. Give parallel writers one worktree each, with disjoint files.
+
+## Effort
+
+Name the effort level in every delegation. Work that fits both a Luna row and a Sol row goes to Sol.
+
+### Luna
+
+Luna always runs at `high`. Never raise or lower it. Work that would need Luna at `xhigh` or `max` goes to Sol instead. This skill assumes a strong model at low effort outperforms a light model at maximum effort and answers sooner. Before changing these defaults, compare current scores and latency on [Artificial Analysis](https://artificialanalysis.ai/models).
+
+| Work suited to Luna | Effort | Send to Sol when |
+|---|---|---|
+| Small coding changes with clear acceptance criteria | `high` | The change needs design decisions, or the acceptance criteria are missing |
+| Implementing a defined task from a spec | `high` | The task is bounded but technically tricky, or it needs wider integration |
+| Writing tests for specified behavior | `high` | The expected behavior is not specified and the tests would have to decide it |
+| Mechanical refactors and migrations with explicit rules | `high` | The rules are incomplete, or the change needs judgment beyond them |
+| Turning an approved spec section into task tickets | `high` | It must decide scope, dependencies, priorities, or missing acceptance criteria |
+| Formatting, categorizing, or extracting supplied material, including recon and log triage | `high` | The source is ambiguous and the answer needs interpretation rather than extraction |
+
+When a task looks too hard for Luna at `high`, send it to Sol. When a Luna run stops for any reason other than a usage limit, a timeout, or a question the main thread can answer, send it to Sol.
+
+### Sol
+
+Start at the level in the Start column and raise it when a condition in the last column holds.
+
+| Work | Start with | Raise effort when |
+|---|---|---|
+| Coding | `medium` for a clear, bounded change | `high` for a feature spanning files, an unfamiliar codebase, or a tricky bug. `xhigh` for a stubborn root-cause investigation. |
+| Code review | `high` | `xhigh` for concurrency, security, migrations, or a large change with subtle interactions. Ask for specific findings tied to code, then verify them. |
+| Requirements analysis | `high` to reconcile sources, find contradictions, and identify missing decisions | `xhigh` if the rules interact heavily or an omission would be costly. `medium` is enough to organize requirements already agreed upon. |
+| Product or technical design | `high` to compare approaches, dependencies, and failure cases | `xhigh` for major architecture decisions or a complex design critique. For visual design, inspect the rendered result, because extra reasoning cannot establish that it works. |
+| User stories, acceptance criteria, and tasks that need decisions | `medium` once the spec is settled | `high` when turning a rough brief into testable criteria, splitting dependent work, or checking whether tasks cover the spec. |
+
+If a Sol result misses constraints, rerun once one level higher, up to `xhigh`. Use `max` or `ultra` only when the user asks.
 
 ## Analysis loop
 
