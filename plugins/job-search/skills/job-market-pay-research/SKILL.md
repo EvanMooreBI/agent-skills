@@ -1,9 +1,9 @@
 ---
 name: job-market-pay-research
-description: Researches comparable base pay by responsibilities, level and location for batches of job postings, recruiter screening and offer negotiation. Use for missing, broad or inapplicable bands and market checks.
+description: Researches market base pay for a role by duties, level and location. Use when a posting has no pay range or a very broad one, or for "what does this job pay", or pay evidence for a recruiter call or an offer. Does not draft counteroffers or decide whether to apply.
 license: MIT
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # Job Market Pay Research

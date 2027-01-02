@@ -1,9 +1,9 @@
 ---
 name: resume-bullet-writer
-description: Write evidence-backed resume bullets with qualitative contributions or outcomes and supported quantitative metrics. Use when improving resume bullets or describing achievements.
+description: Writes or strengthens resume bullets from real evidence, using numbers only when supported. Use for "improve my bullets", "quantify my achievements", or turning duties into accomplishments. Not for tailoring a whole resume to a posting (resume-tailor).
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Resume Bullet Writer
