@@ -1,9 +1,9 @@
 ---
 name: job-posting-review
-description: Use when reviewing or ranking job postings from URLs, PDFs, or pasted text to decide whether to apply, which master resume to start from, whether to tailor it for the role, and what salary to request.
+description: Reviews or ranks job postings from URLs, PDFs, screenshots or pasted text. Use for "should I apply", "am I qualified", comparing roles, choosing a master resume, deciding whether to tailor, or what salary to request. For a deep report on one posting, use job-description-analyzer.
 license: MIT
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Job Posting Review

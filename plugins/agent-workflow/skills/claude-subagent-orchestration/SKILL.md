@@ -1,11 +1,11 @@
 ---
 name: claude-subagent-orchestration
-description: Use when Claude Code work is uncertain or consequential enough to benefit from delegation, such as broad searches, multi-file or unfamiliar implementation, review of a finished multi-file diff, or spec critique. Claude Code only. Routes bounded work to a light Codex model and review, analysis, and judgment-heavy work to a strong Codex model, sets reasoning effort per task, lets either write code in a git worktree when the orchestrator enables it, and falls back to Claude subagents when Codex is unavailable.
+description: Delegates Claude Code work to Codex or Claude subagents. Use for broad searches, multi-file or unfamiliar implementation, review of a finished multi-file diff, critique of a spec or plan, and before any Codex run. Not for clear localized edits. Claude Code only.
 license: MIT
 compatibility: Claude Code with the Codex CLI and Python 3, in a git repository. Codex is billed to a ChatGPT plan, or to an OpenAI API key when an administrator locks the computer to API billing. Commands are given for PowerShell and bash. Tested only on Windows 11 with Codex CLI 0.163.0.
 metadata:
   author: EvanMooreBI
-  version: "1.8.0"
+  version: "1.8.1"
 ---
 # Subagent Orchestration
 
