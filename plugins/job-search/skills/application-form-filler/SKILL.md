@@ -1,9 +1,9 @@
 ---
 name: application-form-filler
-description: Fill out job application form fields with context-aware, tailored answers drawn from the candidate's CV and the job description, and audit a filled form against the candidate's structured application records before handoff
+description: Answers job application form questions from the candidate's records and the posting, and audits a filled form. Use for "fill this out", screening questions, or Greenhouse, Lever, Ashby and Workday fields. Not for cover letters or resumes.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Application Form Filler

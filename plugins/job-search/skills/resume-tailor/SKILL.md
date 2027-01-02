@@ -1,9 +1,9 @@
 ---
 name: resume-tailor
-description: Customize resume for specific job postings while maintaining truthfulness
+description: Tailors an existing resume to one job posting without inventing experience. Use for "tailor my resume", matching a job description, adding supported keywords, or making a targeted copy. Not for rewriting single bullets (resume-bullet-writer) or deciding whether to apply.
 license: MIT
 metadata:
-  version: "1.4.0"
+  version: "1.4.1"
 ---
 
 # Resume Tailor

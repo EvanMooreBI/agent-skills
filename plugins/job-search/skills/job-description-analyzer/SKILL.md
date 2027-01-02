@@ -1,9 +1,9 @@
 ---
 name: job-description-analyzer
-description: Analyze job postings, calculate match scores, identify gaps, and create application strategy
+description: Writes a deep report on one job posting, covering requirements, match score, gaps, red flags and strategy. Use when asked to analyze a job description in depth. For apply-or-skip decisions, rankings or salary requests, use job-posting-review.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Job Description Analyzer
@@ -16,15 +16,14 @@ Specific supported qualitative contributions or outcomes are sufficient; preserv
 
 Use this skill when the user:
 - Wants to analyze a job posting
-- Asks "should I apply to this job?"
 - Wants to know their match percentage for a role
 - Needs help understanding job requirements
 - Wants to tailor their resume for a specific position
-- Mentions: "analyze this job", "am I qualified", "match score", "should I apply"
+- Mentions: "analyze this job", "match score", "skill gaps"
 
 Use this BEFORE resume tailoring to ensure effort is worth it.
 
-To rank postings or get a decision table with resume and salary suggestions, use the `job-posting-review` skill instead. Use this skill for a deep report on one posting.
+To decide whether to apply, rank postings, or get resume and salary suggestions, use the `job-posting-review` skill instead. Use this skill for a deep report on one posting.
 
 ## Core Capabilities
 
